@@ -16,7 +16,7 @@ public sealed class AccesoViajeroTests
             Assert.Equal("/api/Auth/login", request.RequestUri?.AbsolutePath);
             var response = new HttpResponseMessage(status)
             {
-                Content = JsonContent.Create(status == HttpStatusCode.OK
+                Content = JsonContent.Create<object>(status == HttpStatusCode.OK
                     ? new { Token = "jwt-de-prueba", Nombre = "Viajera", Rol = "Cliente",
                             Expiracion = DateTime.UtcNow.AddMinutes(30) }
                     : new { mensaje = "No se pudo iniciar sesion." })
