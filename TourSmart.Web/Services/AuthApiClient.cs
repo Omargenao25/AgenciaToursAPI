@@ -20,15 +20,16 @@ public sealed class AuthApiClient(HttpClient client) : IAuthApiClient
         return response.StatusCode;
     }
 
-    public async Task<RespuestaLogin?> LoginAsync(string correo, string contrasena, CancellationToken cancellationToken)
+    public async Task<ResultadoAcceso> LoginAsync(string correo, string contrasena, CancellationToken cancellationToken)
     {
         using var respuesta = await client.PostAsJsonAsync("api/Auth/login",
             new { correo = correo.Trim(), contraseña = contrasena }, cancellationToken);
 
-        if (respuesta.StatusCode == HttpStatusCode.Unauthorized)
-            return null;
+        if (respuesta.StatusCode is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden)
+            return new ResultadoAcceso { Estado = respuesta.StatusCode };
 
         respuesta.EnsureSuccessStatusCode();
-        return await respuesta.Content.ReadFromJsonAsync<RespuestaLogin>(cancellationToken);
+        var sesion = await respuesta.Content.ReadFromJsonAsync<RespuestaLogin>(cancellationToken);
+        return new ResultadoAcceso { Estado = respuesta.StatusCode, Sesion = sesion };
     }
 }
