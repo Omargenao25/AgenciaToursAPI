@@ -1,0 +1,34 @@
+@{
+    ViewData["Title"] = "Activa tu cuenta";
+}
+<section class="inner-hero dashboard-hero">
+    <div class="container">
+        <span class="eyebrow">TOURSMART RD · ÚLTIMO PASO</span>
+        <h1>¡Ya casi comienza <em>tu aventura!</em></h1>
+        <p>Activa tu cuenta de viajero verificando tu dirección de correo electrónico.</p>
+    </div>
+</section>
+<section class="section-space ts-client-section">
+    <div class="container">
+        <div class="ts-client-surface ts-verify-welcome mx-auto">
+            <div class="ts-verify-icon" aria-hidden="true">✉</div>
+            <span class="eyebrow">CUENTA CREADA · ACTIVACIÓN PENDIENTE</span>
+            <h2>Revisa tu correo para activar tu cuenta</h2>
+            @if (TempData["VerificacionPendiente"] is string aviso)
+            {
+                <div class="alert alert-info mt-3" role="status">@aviso</div>
+            }
+            <p class="text-secondary mt-3">Enviamos una solicitud de verificación al correo que utilizaste al registrarte. Si el servicio de correo no pudo entregar el mensaje, podrás solicitar otro enlace.</p>
+            <ol class="ts-verify-steps">
+                <li><span>1</span><div><strong>Abre tu correo</strong><small>Revisa Recibidos, Spam y Promociones. Busca «TourSmart RD - Verifica tu correo».</small></div></li>
+                <li><span>2</span><div><strong>Abre el enlace de activación</strong><small>El enlace tiene una validez de 30 minutos y solo puede utilizarse una vez.</small></div></li>
+                <li><span>3</span><div><strong>Inicia sesión y reserva</strong><small>Después de confirmar tu correo, podrás acceder a tus excursiones.</small></div></li>
+            </ol>
+            <div class="ts-verify-actions d-flex flex-wrap gap-2 mt-4">
+                <a class="btn btn-accent" asp-controller="MiCuentaWeb" asp-action="ReenviarVerificacion">No recibí el correo · Reenviar ↗</a>
+                <a class="btn btn-outline-secondary" asp-controller="Cuenta" asp-action="Acceder">Ya lo verifiqué · Iniciar sesión</a>
+            </div>
+            <p class="small text-secondary mt-3 mb-0">Por seguridad, solo se activa la cuenta cuando confirmas el enlace. Espera al menos 2 minutos antes de solicitar otro envío.</p>
+        </div>
+    </div>
+</section>
