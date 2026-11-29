@@ -46,8 +46,8 @@ public sealed class MiCuentaWebController(
             var status = await cuentaApi.RegistrarAsync(model, ct);
             if (status == HttpStatusCode.Created)
             {
-                TempData["RegistroExitoso"] = "Cuenta creada. Si la verificación por correo está activada, abre el enlace enviado a tu bandeja antes de iniciar sesión.";
-                return RedirectToAction("Acceder", "Cuenta");
+                TempData["VerificacionPendiente"] = "¡Tu cuenta fue creada! Para activarla, revisa el correo electrónico con el que te registraste y abre el enlace de verificación. No podrás iniciar sesión hasta completar este paso.";
+                return RedirectToAction(nameof(VerificacionPendiente));
             }
             ModelState.AddModelError("", status switch
             {
@@ -62,6 +62,14 @@ public sealed class MiCuentaWebController(
             ModelState.AddModelError("", "El registro tardó demasiado. Revisa si ya existe tu cuenta antes de intentar de nuevo.");
         }
         return View(model);
+    }
+
+    [HttpGet("verificacion-pendiente")]
+    [AllowAnonymous]
+    public IActionResult VerificacionPendiente()
+    {
+        Response.Headers.CacheControl = "no-store";
+        return View();
     }
 
     [HttpGet("verificar-correo")]
