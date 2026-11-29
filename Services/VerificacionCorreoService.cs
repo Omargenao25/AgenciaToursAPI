@@ -96,9 +96,9 @@ public sealed class VerificacionCorreoService(
             IsBodyHtml = true
         };
         mensaje.AlternateViews.Add(AlternateView.CreateAlternateViewFromString(
-            "Hola " + usuario.Nombre + ",\\n\\nConfirma tu correo para activar tu cuenta de viajero:\\n" +
-            enlace + "\\n\\nEl enlace caduca en 30 minutos y se usa una sola vez.\\n" +
-            "Si no creaste esta cuenta, ignora el mensaje.\\n\\nTourSmart RD",
+            "Hola " + usuario.Nombre + ",\n\nConfirma tu correo para activar tu cuenta de viajero:\n" +
+            enlace + "\n\nEl enlace caduca en 30 minutos y se usa una sola vez.\n" +
+            "Si no creaste esta cuenta, ignora el mensaje.\n\nTourSmart RD",
             Encoding.UTF8, "text/plain"));
         mensaje.To.Add(new MailAddress(usuario.Correo));
         try
