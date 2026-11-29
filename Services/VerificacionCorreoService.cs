@@ -71,8 +71,16 @@ public sealed class VerificacionCorreoService(
                 DeliveryMethod = SmtpDeliveryMethod.Network,
                 Timeout = 8000
             };
-            await smtp.SendMailAsync(mensaje);
+            // El timeout síncrono de SmtpClient no controla SendMailAsync.
+            // Acotamos la espera para que el registro web no quede bloqueado por Gmail.
+            using var limiteSmtp = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            limiteSmtp.CancelAfter(TimeSpan.FromSeconds(12));
+            await smtp.SendMailAsync(mensaje, limiteSmtp.Token);
             logger.LogInformation("Se solicitó verificación de correo para usuario {UsuarioId}.", usuario.Id);
+        }
+        catch (OperationCanceledException) when (!ct.IsCancellationRequested)
+        {
+            logger.LogWarning("Envío de verificación excedió el límite SMTP para usuario {UsuarioId}.", usuario.Id);
         }
         catch (Exception ex) when (ex is SmtpException or InvalidOperationException or FormatException or IOException)
         {
