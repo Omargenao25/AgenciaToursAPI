@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Mail;
+using System.Text.Encodings.Web;
 using System.Security.Cryptography;
 using System.Text;
 using AgenciaToursAPI.Data;
@@ -52,15 +53,53 @@ public sealed class VerificacionCorreoService(
 
         var enlace = config["EmailVerification:PublicBaseUrl"]!.TrimEnd('/') +
             "/viajero/verificar-correo?token=" + Uri.EscapeDataString(token);
+        // HTML compatible con Gmail y clientes móviles; la versión de texto
+        // mantiene el enlace accesible para lectores y correos sin HTML.
+        var nombre = HtmlEncoder.Default.Encode(usuario.Nombre);
+        var urlSegura = HtmlEncoder.Default.Encode(enlace);
+        var html = $$"""
+<!doctype html>
+<html lang="es">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
+<body style="margin:0;padding:32px 12px;background:#f0f5fa;font-family:Arial,Helvetica,sans-serif;color:#193850">
+  <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:560px;margin:auto;border-collapse:collapse">
+    <tr><td style="padding:25px;text-align:center;background:#103f66;color:#fff;border-radius:14px 14px 0 0">
+      <div style="font-size:26px;font-weight:bold">✈ TourSmart RD</div>
+      <div style="margin-top:7px;font-size:13px;color:#d6eafa">Tu próxima aventura comienza aquí</div>
+    </td></tr>
+    <tr><td style="padding:34px 27px;background:#fff;text-align:center">
+      <div style="font-size:34px;color:#087bb9">✉</div>
+      <h1 style="font-size:24px;line-height:1.3;margin:15px 0;color:#143d5b">¡Bienvenido a TourSmart RD!</h1>
+      <p style="font-size:16px;line-height:1.6;text-align:left">Hola, {{nombre}}:</p>
+      <p style="font-size:16px;line-height:1.65">Gracias por registrarte. Confirma tu dirección de correo electrónico para activar tu cuenta de viajero.</p>
+      <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:28px auto">
+        <tr><td align="center" bgcolor="#087bb9" style="border-radius:8px">
+          <a href="{{urlSegura}}" style="display:inline-block;padding:16px 29px;color:#ffffff;font-size:16px;font-weight:bold;text-decoration:none;border-radius:8px">Confirmar mi correo</a>
+        </td></tr>
+      </table>
+      <p style="font-size:13px;line-height:1.5;color:#63768a">Este enlace caduca en 30 minutos y se puede usar una sola vez.</p>
+      <p style="font-size:13px;line-height:1.6;color:#63768a">Si el botón no funciona, copia esta dirección y ábrela en tu navegador:</p>
+      <p style="font-size:12px;line-height:1.6;overflow-wrap:anywhere;word-break:break-all"><a href="{{urlSegura}}" style="color:#087bb9">{{urlSegura}}</a></p>
+      <hr style="border:0;border-top:1px solid #e2e9ef;margin:24px 0">
+      <p style="font-size:12px;color:#63768a">Si no creaste esta cuenta, puedes ignorar este mensaje.</p>
+    </td></tr>
+    <tr><td style="text-align:center;padding:20px;color:#63768a;font-size:12px">© TourSmart RD · Explora República Dominicana</td></tr>
+  </table>
+</body>
+</html>
+""";
         using var mensaje = new MailMessage
         {
             From = new MailAddress(config["Notifications:FromEmail"]!, "TourSmart RD"),
-            Subject = "TourSmart RD - Verifica tu correo",
-            Body = "Hola " + usuario.Nombre + ",\n\nConfirma tu correo electrónico para activar tu cuenta de viajero:\n\n" +
-                enlace + "\n\nEste enlace caduca en 30 minutos y se puede usar una sola vez.\n" +
-                "Si no creaste esta cuenta, ignora el mensaje.\n\nTourSmart RD",
-            IsBodyHtml = false
+            Subject = "TourSmart RD - Confirma tu correo",
+            Body = html,
+            IsBodyHtml = true
         };
+        mensaje.AlternateViews.Add(AlternateView.CreateAlternateViewFromString(
+            "Hola " + usuario.Nombre + ",\\n\\nConfirma tu correo para activar tu cuenta de viajero:\\n" +
+            enlace + "\\n\\nEl enlace caduca en 30 minutos y se usa una sola vez.\\n" +
+            "Si no creaste esta cuenta, ignora el mensaje.\\n\\nTourSmart RD",
+            Encoding.UTF8, "text/plain"));
         mensaje.To.Add(new MailAddress(usuario.Correo));
         try
         {
