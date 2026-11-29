@@ -48,8 +48,17 @@ public sealed class RecuperacionController(
         var reciente = await db.RecuperacionesContrasena
             .AnyAsync(r => r.UsuarioId == usuario.Id &&
                  r.CreadoUtc > ahora.AddMinutes(-2), ct);
-        if (reciente || !correoService.Configurado)
+        if (reciente)
+        {
+            logger.LogInformation("Solicitud de recuperación limitada por intervalo mínimo de dos minutos.");
             return Ok(new { mensaje = respuesta });
+        }
+        if (!correoService.Configurado)
+        {
+            // No revelar al solicitante si la cuenta existe o la configuración falla.
+            logger.LogWarning("Recuperación SMTP deshabilitada: faltan parámetros de servidor, remitente o URL pública válida.");
+            return Ok(new { mensaje = respuesta });
+        }
 
         var token = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
         var registro = new RecuperacionContrasena
@@ -64,7 +73,7 @@ public sealed class RecuperacionController(
 
         try
         {
-            await correoService.EnviarAsync(usuario.Correo, token);
+            await correoService.EnviarAsync(usuario.Correo, token, ct);
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested)
         {
