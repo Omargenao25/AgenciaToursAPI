@@ -7,13 +7,18 @@
 <section class="section-space"><div class="container">
 <div class="tour-admin-form ts-client-surface ts-client-registration">
 <h2 class="mb-4">Crear <em>mi cuenta.</em></h2>
+<div class="ts-registration-verify-info" role="note">
+    <span class="ts-registration-verify-icon" aria-hidden="true">✉</span>
+    <div><strong>Importante: deberás verificar tu correo para iniciar sesión.</strong>
+    <p class="mb-0">Después de crear tu cuenta te explicaremos cómo activarla desde el correo que recibas. Usa una dirección a la que tengas acceso.</p></div>
+</div>
 <form method="post" asp-controller="MiCuentaWeb" asp-action="Registro" id="registroViajero">
  @Html.AntiForgeryToken()
  <div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert"></div>
  <div class="row g-3">
   <div class="col-md-6"><label asp-for="Nombre" class="form-label">Nombre</label><input asp-for="Nombre" class="form-control" maxlength="80" autocomplete="given-name" /><span asp-validation-for="Nombre" class="text-danger small"></span></div>
   <div class="col-md-6"><label asp-for="Apellido" class="form-label">Apellido</label><input asp-for="Apellido" class="form-control" maxlength="80" autocomplete="family-name" /><span asp-validation-for="Apellido" class="text-danger small"></span></div>
-  <div class="col-md-6"><label asp-for="Correo" class="form-label">Correo electrónico</label><input asp-for="Correo" type="email" class="form-control" autocomplete="email" maxlength="150" required /><span asp-validation-for="Correo" class="text-danger small"></span><small class="text-secondary">Usa un correo real al que puedas acceder (Gmail, Outlook, Yahoo o empresarial). Podrías necesitar verificarlo mediante un enlace.</small></div>
+  <div class="col-md-6"><label asp-for="Correo" class="form-label">Correo electrónico</label><input asp-for="Correo" type="email" class="form-control" autocomplete="email" maxlength="150" required /><span asp-validation-for="Correo" class="text-danger small"></span><small class="text-secondary">Usa un correo real al que puedas acceder (Gmail, Outlook, Yahoo o empresarial). Después del registro tendrás que verificarlo mediante un enlace para poder ingresar.</small></div>
   <div class="col-md-6"><label asp-for="Telefono" class="form-label">Teléfono</label><input asp-for="Telefono" class="form-control" autocomplete="tel" maxlength="20" /><span asp-validation-for="Telefono" class="text-danger small"></span></div>
   <div class="col-md-6"><label asp-for="TipoDocumento" class="form-label">Documento de identidad</label>
    <select asp-for="TipoDocumento" class="form-select" id="tipoDocumento">
