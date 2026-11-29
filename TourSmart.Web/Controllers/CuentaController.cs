@@ -115,14 +115,22 @@ public sealed class CuentaController(IAuthApiClient authApi, IMemoryCache cache)
 
         try
         {
-            var login = await authApi.LoginAsync(model.Correo, model.Contrasena, cancellationToken);
-            if (login is null)
+            var resultado = await authApi.LoginAsync(model.Correo, model.Contrasena, cancellationToken);
+            if (resultado.CorreoPendiente)
+            {
+                // El backend solamente devuelve 403 tras validar la contraseña;
+                // nunca revelamos el estado de una cuenta cuando la clave no coincide.
+                TempData["VerificacionPendiente"] = "Tus datos son correctos, pero primero debes verificar tu correo. Abre el mensaje de TourSmart RD y pulsa el enlace de confirmación. Si no llegó, solicita otro.";
+                return RedirectToAction("VerificacionPendiente", "MiCuentaWeb");
+            }
+            if (resultado.Estado == System.Net.HttpStatusCode.Unauthorized)
             {
                 ModelState.AddModelError("", "Correo o contraseña incorrectos.");
                 return View(model);
             }
 
-            if (string.IsNullOrWhiteSpace(login.Token) ||
+            var login = resultado.Sesion;
+            if (login is null || string.IsNullOrWhiteSpace(login.Token) ||
                 login.Rol is not ("Administrador" or "Operador" or "Cliente"))
             {
                 ModelState.AddModelError("", "No se pudo validar la respuesta del servidor.");
