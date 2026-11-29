@@ -94,8 +94,7 @@ public sealed class MiCuentaWebController(
             var status = await cuentaApi.ConfirmarCorreoAsync(model.Token, ct);
             if (status == HttpStatusCode.NoContent)
             {
-                TempData["RegistroExitoso"] = "Tu correo ha sido verificado. ¡Ya puedes iniciar sesión!";
-                return RedirectToAction("Acceder", "Cuenta");
+                return RedirectToAction(nameof(CorreoConfirmado));
             }
             ModelState.AddModelError("", "El enlace expiró, es incorrecto o ya fue utilizado. Puedes solicitar otro.");
         }
@@ -108,6 +107,14 @@ public sealed class MiCuentaWebController(
             ModelState.AddModelError("", "La verificación tardó demasiado. Intenta nuevamente.");
         }
         return View(model);
+    }
+
+    [HttpGet("correo-confirmado")]
+    [AllowAnonymous]
+    public IActionResult CorreoConfirmado()
+    {
+        Response.Headers.CacheControl = "no-store";
+        return View();
     }
 
     [HttpGet("reenviar-verificacion")]
