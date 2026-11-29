@@ -1,10 +1,12 @@
 using System.Net;
 using System.Net.Mail;
 using System.Text;
+using System.Net.Sockets;
 
 namespace AgenciaToursAPI.Services;
 
-public sealed class CorreoRecuperacionService(IConfiguration config)
+public sealed class CorreoRecuperacionService(IConfiguration config,
+    ILogger<CorreoRecuperacionService> logger)
 {
     // Una configuración Recovery completa puede conservar su propio remitente.
     // En caso contrario, reutilizamos el SMTP de Notifications como un conjunto,
@@ -26,7 +28,7 @@ public sealed class CorreoRecuperacionService(IConfiguration config)
 
     public bool Configurado => Prefijo is not null && UrlValida;
 
-    public async Task EnviarAsync(string destinatario, string token)
+    public async Task EnviarAsync(string destinatario, string token, CancellationToken ct = default)
     {
         var prefijo = Prefijo;
         if (prefijo is null || !UrlValida) throw new InvalidOperationException("SMTP o URL de recuperación no configurados.");
@@ -65,7 +67,31 @@ public sealed class CorreoRecuperacionService(IConfiguration config)
             Credentials = new NetworkCredential(config[prefijo + ":SmtpUser"], config[prefijo + ":SmtpPassword"]),
             DeliveryMethod = SmtpDeliveryMethod.Network
         };
-        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(20));
-        await cliente.SendMailAsync(mensaje, timeout.Token);
+        // En recuperación el usuario espera una respuesta HTTP. Usamos un
+        // límite explícito en SendMailAsync: SmtpClient.Timeout no lo controla.
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        timeout.CancelAfter(TimeSpan.FromSeconds(12));
+        var reloj = System.Diagnostics.Stopwatch.StartNew();
+        try
+        {
+            await cliente.SendMailAsync(mensaje, timeout.Token);
+            logger.LogInformation("SMTP de recuperación aceptó la solicitud en {Ms} ms.", reloj.ElapsedMilliseconds);
+        }
+        catch (OperationCanceledException) when (!ct.IsCancellationRequested)
+        {
+            logger.LogWarning("SMTP de recuperación excedió 12 segundos. Revise puerto SMTP, red o proveedor.");
+            throw;
+        }
+        catch (SmtpException ex)
+        {
+            logger.LogWarning("SMTP de recuperación falló. Estado SMTP {Estado}; excepción interna {Interna}.",
+                ex.StatusCode, ex.InnerException?.GetType().Name ?? "Ninguna");
+            throw;
+        }
+        catch (SocketException ex)
+        {
+            logger.LogWarning("SMTP de recuperación no pudo conectarse. Error de socket {Codigo}.", ex.SocketErrorCode);
+            throw;
+        }
     }
 }
