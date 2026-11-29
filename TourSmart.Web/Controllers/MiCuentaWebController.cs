@@ -94,6 +94,7 @@ public sealed class MiCuentaWebController(
             var status = await cuentaApi.ConfirmarCorreoAsync(model.Token, ct);
             if (status == HttpStatusCode.NoContent)
             {
+                TempData["CorreoConfirmado"] = true;
                 return RedirectToAction(nameof(CorreoConfirmado));
             }
             ModelState.AddModelError("", "El enlace expiró, es incorrecto o ya fue utilizado. Puedes solicitar otro.");
@@ -114,6 +115,8 @@ public sealed class MiCuentaWebController(
     public IActionResult CorreoConfirmado()
     {
         Response.Headers.CacheControl = "no-store";
+        if (TempData["CorreoConfirmado"] is not bool confirmado || !confirmado)
+            return RedirectToAction(nameof(VerificacionPendiente));
         return View();
     }
 
