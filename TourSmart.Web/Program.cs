@@ -75,7 +75,7 @@ builder.Services.AddHttpClient<IAuthApiClient, AuthApiClient>(client =>
 {
     var baseUrl = builder.Configuration["Api:BaseUrl"] ?? "http://localhost:5290/";
     client.BaseAddress = new Uri(baseUrl);
-    client.Timeout = TimeSpan.FromSeconds(8);
+    client.Timeout = TimeSpan.FromSeconds(30);
 });
 
 builder.Services.AddHttpClient<IReservasAdminClient, ReservasAdminClient>(client =>
@@ -100,7 +100,7 @@ builder.Services.AddHttpClient<IClientesAdminClient, ClientesAdminClient>(client
 builder.Services.AddHttpClient<IMiCuentaApiClient, MiCuentaApiClient>(client =>
 {
     client.BaseAddress = new Uri(builder.Configuration["Api:BaseUrl"] ?? "http://localhost:5290/");
-    client.Timeout = TimeSpan.FromSeconds(8);
+    client.Timeout = TimeSpan.FromSeconds(30);
 });
 
 builder.Services.AddHttpClient("TourSmart.Comprobantes", client =>
