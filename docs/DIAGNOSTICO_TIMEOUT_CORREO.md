@@ -47,3 +47,44 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\Test-TourSmart
 
 ## Limitaciones
 GitHub Actions confirma que compila, pasan los xUnit y publica los artefactos, pero no prueba Gmail ni SQL Server de la PC del usuario. Si SQL está lento o Gmail no es alcanzable, pueden seguir fallando operaciones hasta corregir el entorno.
+
+## Revisión integral de recuperación — fase de depuración (28 nov 2026)
+
+### Causas comprobadas por inspección del repositorio
+1. **Tiempo de espera:** el cliente Web antes esperaba 8 s mientras el SMTP de recuperación llegaba a 20 s. En los logs aportados por el usuario, dos llamadas a `POST /api/Recuperacion/solicitar` tardaron aproximadamente 20–21 segundos y devolvieron HTTP 200. Esto es compatible con un timeout de envío de correo, pero **no demuestra por sí solo** que Gmail estuviera caído.
+2. **Respuesta engañosamente exitosa:** `RecuperacionController.Solicitar` devuelve HTTP 200 tanto cuando la cuenta no existe como cuando el envío SMTP falla, para evitar enumeración de correos. Un 200 NO garantiza entrega.
+3. **Ámbito de la recuperación:** solo se recuperan cuentas de rol `Cliente`. Administradores y Operadores no reciben enlace desde ese endpoint.
+4. **Bloqueo posterior al fallo:** el token de recuperación se guarda antes del intento SMTP y se limita a uno cada dos minutos. Si falla, un nuevo intento inmediato recibe 200 sin reenviar el correo. La verificación de correo también registra un token previo al envío y aplica restricciones de frecuencia.
+5. **Configuración silenciosa:** falta de credenciales SMTP completas o URL pública válida hace `CorreoRecuperacionService.Configurado=false`; aun así se devuelve 200. Puede haber credenciales separadas `Recovery:...` o reutilizar `Notifications:...`.
+6. **SQL Server:** los logs aportados mostraron consultas EF completadas en 15 ms; eso no prueba todas las operaciones SQL, pero hace menos probable que el retardo de 20 s observado se deba al catálogo o a las consultas de fondo.
+
+### Correcciones añadidas en código
+- `CorreoRecuperacionService.EnviarAsync`: usa el token de cancelación HTTP enlazado a un límite SMTP explícito de 12 s; registra el tiempo de aceptación por SMTP, timeout o código de fallo SMTP/socket, sin destinatarios ni credenciales.
+- `RecuperacionController`: propaga cancelación y registra si la solicitud quedó limitada por intervalo o si falta SMTP/URL. Mantiene respuesta HTTP indistinguible para cuentas existentes/inexistentes.
+- `scripts/Test-TourSmartCorreoDiagnostico.ps1`: verifica API, Web, puerto SMTP y **solo presencia** de claves necesarias en User Secrets. No imprime sus valores, no envía correos ni modifica usuarios.
+- `TourSmart.Tests/CorreoConfiguracionTests.cs`: pruebas sin red de configuración completa, fallback de notificaciones y URLs válidas.
+
+### Qué sigue pendiente comprobar en la PC del desarrollador
+- Si el SMTP configurado existe realmente en el proceso API y utiliza el puerto/salida correcta. Un secreto puede estar en variables de entorno y no aparecer en `user-secrets list`.
+- Si Gmail acepta la contraseña **de aplicación** y el remitente autorizado. No usar la contraseña habitual de Gmail ni subir claves al repositorio.
+- Si la cuenta destinataria existe y tiene `Rol='Cliente'`, y si no está en la ventana de dos minutos entre envíos. No revelar esto mediante el endpoint público.
+- Si el token llega pero acaba en Spam/Promociones; Gmail puede aceptar un mensaje sin asegurar su entrega final.
+- Si hay un error en la terminal **API**: buscar las líneas `SMTP de recuperación`, `No fue posible enviar un correo de recuperación` o `Recuperación SMTP deshabilitada` después de un intento. No confundir la búsqueda en el código fuente con los logs de ejecución.
+- Confirmar que GitHub Actions termina verde y efectuar prueba real desde equipo con SQL/Gmail configurados.
+
+### Comandos seguros de diagnóstico
+```powershell
+# Tras actualizar la rama visual y reiniciar API + Web
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\Test-TourSmartCorreoDiagnostico.ps1
+
+# Comprueba únicamente el puerto; no verifica credenciales ni entrega
+Test-NetConnection smtp.gmail.com -Port 587
+
+# Consultas de solo lectura en SSMS, sin mostrar contraseñas ni hashes:
+SELECT Rol, CorreoConfirmado, COUNT(*) AS Cuentas
+FROM dbo.Usuarios GROUP BY Rol, CorreoConfirmado;
+```
+No compartir capturas que incluyan emails de clientes, contraseñas, JWT, tokens ni cadenas de conexión.
+
+### Notas de seguridad
+No se ha desactivado verificación por correo, ni se han aceptado tokens sin comprobar, ni se han restablecido contraseñas automáticamente. El envío SMTP síncrono en el request sigue siendo una limitación de arquitectura; a futuro conviene una cola persistente/outbox para controlar reintentos reales. El intento fallido puede bloquear un segundo envío durante dos minutos, por lo que no debe repetirse continuamente.
