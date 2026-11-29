@@ -84,7 +84,7 @@ namespace AgenciaToursAPI.Controllers
             }
 
             if (usuario.Rol == Roles.Cliente && !usuario.CorreoConfirmado)
-                return Unauthorized(new { mensaje = "Debes confirmar tu dirección de correo antes de iniciar sesión." });
+                return StatusCode(StatusCodes.Status403Forbidden, new { codigo = "CORREO_NO_VERIFICADO", mensaje = "Debes confirmar tu dirección de correo antes de iniciar sesión." });
 
             var minutosExpiracion =
                 _configuration.GetValue<int>(
