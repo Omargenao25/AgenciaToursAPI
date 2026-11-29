@@ -16,5 +16,6 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../AgenciaToursAPI.csproj" />
+    <ProjectReference Include="../TourSmart.Web/TourSmart.Web.csproj" />
   </ItemGroup>
 </Project>
