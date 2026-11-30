@@ -91,7 +91,7 @@ public sealed class VerificacionCorreoService(
         using var mensaje = new MailMessage
         {
             From = new MailAddress(config["Notifications:FromEmail"]!, "TourSmart RD"),
-            Subject = "TourSmart RD - Confirma tu correo",
+            Subject = "TourSmart RD - Confirma tu correo | v5.35",
             Body = html,
             IsBodyHtml = true
         };
@@ -100,6 +100,10 @@ public sealed class VerificacionCorreoService(
             enlace + "\n\nEl enlace caduca en 30 minutos y se usa una sola vez.\n" +
             "Si no creaste esta cuenta, ignora el mensaje.\n\nTourSmart RD",
             Encoding.UTF8, "text/plain"));
+        // Una parte HTML explícita permite a Gmail elegir la versión enriquecida.
+        // Si solo existe AlternateView text/plain, algunos clientes priorizan ese texto.
+        mensaje.AlternateViews.Add(AlternateView.CreateAlternateViewFromString(
+            html, Encoding.UTF8, "text/html"));
         mensaje.To.Add(new MailAddress(usuario.Correo));
         try
         {
@@ -115,7 +119,7 @@ public sealed class VerificacionCorreoService(
             using var limiteSmtp = CancellationTokenSource.CreateLinkedTokenSource(ct);
             limiteSmtp.CancelAfter(TimeSpan.FromSeconds(12));
             await smtp.SendMailAsync(mensaje, limiteSmtp.Token);
-            logger.LogInformation("Se solicitó verificación de correo para usuario {UsuarioId}.", usuario.Id);
+            logger.LogInformation("TourSmart correo verificacion HTML v5.35 enviado por API. UsuarioId: {UsuarioId}.", usuario.Id);
         }
         catch (OperationCanceledException) when (!ct.IsCancellationRequested)
         {
