@@ -1,0 +1,15 @@
+# Build from repository root: docker build -f Dockerfile.web -t toursmart-web .
+FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
+WORKDIR /src
+COPY . .
+RUN dotnet restore TourSmart.Web/TourSmart.Web.csproj
+RUN dotnet publish TourSmart.Web/TourSmart.Web.csproj -c Release -o /publish --no-restore
+
+FROM mcr.microsoft.com/dotnet/aspnet:8.0
+WORKDIR /app
+COPY --from=build /publish .
+ENV ASPNETCORE_HTTP_PORTS=8080
+EXPOSE 8080
+# Upload persistence requires a mounted volume with appropriate write permissions.
+# Keep one Web instance until session state and ASP.NET Data Protection keys are shared.
+ENTRYPOINT ["dotnet", "TourSmart.Web.dll"]
