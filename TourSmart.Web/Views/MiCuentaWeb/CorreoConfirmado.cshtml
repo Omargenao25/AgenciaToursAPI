@@ -1,0 +1,24 @@
+@{
+    ViewData["Title"] = "Correo verificado";
+}
+<section class="inner-hero dashboard-hero">
+    <div class="container">
+        <span class="eyebrow">TOURSMART RD · CUENTA ACTIVADA</span>
+        <h1>¡Tu aventura <em>comienza aquí!</em></h1>
+        <p>Tu dirección de correo electrónico ha sido confirmada.</p>
+    </div>
+</section>
+<section class="section-space ts-client-section">
+    <div class="container">
+        <div class="ts-client-surface ts-verify-welcome mx-auto text-center" style="max-width:650px">
+            <div class="ts-verify-icon" aria-hidden="true">✓</div>
+            <span class="eyebrow">VERIFICACIÓN COMPLETADA</span>
+            <h2>¡Correo verificado correctamente!</h2>
+            <p class="text-secondary mt-3">Tu cuenta de viajero está activada. Ya puedes iniciar sesión, descubrir nuestras excursiones y comenzar a reservar.</p>
+            <div class="d-flex justify-content-center flex-wrap gap-2 mt-4">
+                <a class="btn btn-accent" asp-controller="Cuenta" asp-action="Acceder">Iniciar sesión</a>
+                <a class="btn btn-outline-secondary" asp-controller="Tours" asp-action="Index">Explorar tours</a>
+            </div>
+        </div>
+    </div>
+</section>
