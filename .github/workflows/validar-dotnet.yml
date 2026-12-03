@@ -5,11 +5,13 @@ on:
     branches:
       - feature/toursmart-integrador-ii
       - feature/toursmart-visual-530
+      - upgrade/toursmart-net10
   pull_request:
     branches:
       - master
       - feature/toursmart-integrador-ii
       - feature/toursmart-visual-530
+      - fix/verificacion-correo-boton-535
 
 permissions:
   contents: read
