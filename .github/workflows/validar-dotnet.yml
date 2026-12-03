@@ -16,15 +16,15 @@ permissions:
 
 jobs:
   build:
-    name: Compilación Release (.NET 8)
+    name: Compilación Release (.NET 10)
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - name: Preparar .NET 8
+      - name: Preparar .NET 10
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: '8.0.x'
+          dotnet-version: '10.0.x'
       - name: Restaurar dependencias
         run: dotnet restore AgenciaToursAPI.sln
       - name: Compilar solución
