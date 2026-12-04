@@ -23,6 +23,32 @@ public sealed class CorreoConfiguracionTests
     };
 
     [Fact]
+    public void ConfirmarTokenEmitidoNoDependeDeSmtpDisponible()
+    {
+        var valores = DatosBase();
+        valores["EmailVerification:Enabled"] = "true";
+        valores.Remove("Notifications:SmtpPassword");
+        var config = new ConfigurationBuilder().AddInMemoryCollection(valores).Build();
+        // No se consulta la DB al comprobar políticas de configuración.
+        var servicio = new VerificacionCorreoService(null!, config,
+            NullLogger<VerificacionCorreoService>.Instance);
+        Assert.True(servicio.ConfirmacionHabilitada);
+        Assert.False(servicio.Habilitado);
+    }
+
+    [Fact]
+    public void VerificacionDesactivadaImpideConfirmar()
+    {
+        var valores = DatosBase();
+        valores["EmailVerification:Enabled"] = "false";
+        var config = new ConfigurationBuilder().AddInMemoryCollection(valores).Build();
+        var servicio = new VerificacionCorreoService(null!, config,
+            NullLogger<VerificacionCorreoService>.Instance);
+        Assert.False(servicio.ConfirmacionHabilitada);
+        Assert.False(servicio.Habilitado);
+    }
+
+    [Fact]
     public void RecuperacionUsaConfiguracionSmtpCompletaDeNotifications()
     {
         Assert.True(Crear(DatosBase()).Configurado);
