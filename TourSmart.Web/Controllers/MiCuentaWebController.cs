@@ -439,7 +439,8 @@ public sealed class MiCuentaWebController(
             if (!model.Tour!.Reservable || model.Tour.Fecha.Date.Add(model.Tour.Hora) <= HorarioAgencia.Ahora)
                 ModelState.AddModelError("", "Este tour ya no está disponible.");
             if (model.CantidadPersonas > model.Tour.CuposDisponibles)
-                ModelState.AddModelError(nameof(model.CantidadPersonas), "No hay suficientes plazas disponibles.");
+                ModelState.AddModelError(nameof(model.CantidadPersonas),
+                    $"Solicitaste {model.CantidadPersonas} plazas, pero solo quedan {model.Tour.CuposDisponibles} disponibles. Reduce el número de viajeros.");
             if (!model.Metodos.Any(x => x.Value == model.MetodoPagoId.ToString()))
                 ModelState.AddModelError(nameof(model.MetodoPagoId), "Selecciona un método de pago válido.");
 
