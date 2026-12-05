@@ -113,7 +113,7 @@ public sealed class ComprobantesTransferenciaController(ApplicationDbContext db,
         var inicio = tour.Fecha.Date.Add(tour.Hora);
         var cerrado = await db.CierresOperativosTour.AnyAsync(t => t.TourId == reserva.TourId, ct);
         if (!ReglasComprobantesReserva.PuedeReportar(reserva.Estado, reserva.VencePendienteUtc,
-                DateTime.UtcNow, AgenciaToursAPI.Services.HorarioAgencia.Ahora >= inicio, cerrado))
+                DateTime.UtcNow, HorarioAgencia.Ahora >= inicio, cerrado))
             return Conflict("No se admiten nuevos comprobantes: la reserva venció, fue cancelada o el tour ya comenzó.");
         if (await db.ComprobantesTransferencia.AnyAsync(x => x.ReservaId == reservaId && x.Estado == "Pendiente", ct))
             return Conflict("Ya existe un comprobante esperando revisión para esta reserva.");
@@ -226,7 +226,7 @@ public sealed class ComprobantesTransferenciaController(ApplicationDbContext db,
         if (tour is null) return NotFound("No se encontró la excursión.");
         var cerrado = await db.CierresOperativosTour.AnyAsync(t => t.TourId == reserva.TourId, ct);
         if (!ReglasComprobantesReserva.PuedeAprobar(reserva.Estado,
-                AgenciaToursAPI.Services.HorarioAgencia.Ahora >= tour.Fecha.Date.Add(tour.Hora), cerrado))
+                HorarioAgencia.Ahora >= tour.Fecha.Date.Add(tour.Hora), cerrado))
             return Conflict("La reserva fue cancelada o la excursión ya comenzó o fue cerrada.");
         // El margen de revisión del adelanto inicial no limita abonos
         // posteriores de una reserva que ya está confirmada.
