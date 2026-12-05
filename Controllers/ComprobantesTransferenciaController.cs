@@ -103,12 +103,24 @@ public sealed class ComprobantesTransferenciaController(ApplicationDbContext db,
             .FromSqlInterpolated($"SELECT * FROM dbo.Reservas WITH (UPDLOCK, HOLDLOCK) WHERE Id = {reservaId} AND ClienteId = {clienteId.Value}")
             .SingleOrDefaultAsync(ct);
         if (reserva is null) return NotFound();
-        if (reserva.Estado != EstadosReserva.Pendiente)
-            return Conflict("Solo se pueden reportar adelantos de reservas pendientes.");
-        if (reserva.VencePendienteUtc is DateTime vence && vence <= DateTime.UtcNow)
-            return Conflict("El plazo de adelanto venció. Contacta a la agencia.");
+        // El plazo de adelanto aplica únicamente a reservas pendientes.
+        // Una reserva confirmada puede abonar su saldo antes de iniciar el tour.
+        var tour = await db.Tours.AsNoTracking()
+            .Where(t => t.Id == reserva.TourId)
+            .Select(t => new { t.Fecha, t.Hora })
+            .SingleOrDefaultAsync(ct);
+        if (tour is null) return NotFound("No se encontró la excursión.");
+        var inicio = tour.Fecha.Date.Add(tour.Hora);
+        var cerrado = await db.CierresOperativosTour.AnyAsync(t => t.TourId == reserva.TourId, ct);
+        if (!ReglasComprobantesReserva.PuedeReportar(reserva.Estado, reserva.VencePendienteUtc,
+                DateTime.UtcNow, HorarioAgencia.Ahora >= inicio, cerrado))
+            return Conflict("No se admiten nuevos comprobantes: la reserva venció, fue cancelada o el tour ya comenzó.");
         if (await db.ComprobantesTransferencia.AnyAsync(x => x.ReservaId == reservaId && x.Estado == "Pendiente", ct))
             return Conflict("Ya existe un comprobante esperando revisión para esta reserva.");
+        var referencia = dto.Referencia.Trim();
+        if (await db.ComprobantesTransferencia.AnyAsync(x => x.ReservaId == reservaId &&
+                x.Estado != "Rechazado" && x.Referencia.ToUpper() == referencia.ToUpper(), ct))
+            return Conflict("Esta referencia bancaria ya fue reportada para la reserva.");
         var pagado = await db.PagosReserva.Where(x => x.ReservaId == reservaId)
             .SumAsync(x => (decimal?)x.Monto, ct) ?? 0m;
         var devuelto = await db.ReembolsosReserva.Where(x => x.ReservaId == reservaId)
@@ -207,16 +219,22 @@ public sealed class ComprobantesTransferenciaController(ApplicationDbContext db,
         if (c is null || c.ReservaId != reserva.Id) return NotFound();
         if (c.Estado == "Aprobado") return Ok(new { c.Id, c.PagoReservaId, Repetida = true });
         if (c.Estado != "Pendiente") return Conflict("Este comprobante ya fue rechazado.");
-        if (reserva.Estado != EstadosReserva.Pendiente)
-            return Conflict("La reserva ya no está pendiente. No se puede aprobar el pago.");
-        // Si un comprobante fue reportado a tiempo, sólo se permite validar
-        // dentro del margen finito de revisión tras el vencimiento original.
-        if (reserva.VencePendienteUtc is DateTime vencimiento &&
+        var tour = await db.Tours.AsNoTracking()
+            .Where(t => t.Id == reserva.TourId)
+            .Select(t => new { t.Fecha, t.Hora })
+            .SingleOrDefaultAsync(ct);
+        if (tour is null) return NotFound("No se encontró la excursión.");
+        var cerrado = await db.CierresOperativosTour.AnyAsync(t => t.TourId == reserva.TourId, ct);
+        if (!ReglasComprobantesReserva.PuedeAprobar(reserva.Estado,
+                HorarioAgencia.Ahora >= tour.Fecha.Date.Add(tour.Hora), cerrado))
+            return Conflict("La reserva fue cancelada o la excursión ya comenzó o fue cerrada.");
+        // El margen de revisión del adelanto inicial no limita abonos
+        // posteriores de una reserva que ya está confirmada.
+        if (reserva.Estado == EstadosReserva.Pendiente &&
+            reserva.VencePendienteUtc is DateTime vencimiento &&
             DateTime.UtcNow >= vencimiento.AddHours(2) &&
             !await db.PagosReserva.AnyAsync(p => p.ReservaId == reserva.Id, ct))
             return Conflict("Venció el margen de revisión de dos horas. No se puede aprobar este comprobante.");
-        if (await db.CierresOperativosTour.AnyAsync(t => t.TourId == reserva.TourId, ct))
-            return Conflict("La excursión ya tiene cierre operativo.");
         var pagado = await db.PagosReserva.Where(x => x.ReservaId == reserva.Id)
             .SumAsync(x => (decimal?)x.Monto, ct) ?? 0m;
         var devuelto = await db.ReembolsosReserva.Where(x => x.ReservaId == reserva.Id)
