@@ -26,10 +26,12 @@
                     {
                         <li class="nav-item"><a class="nav-link" asp-controller="MiCuentaWeb" asp-action="MisReservas">Mis reservas</a></li>
                         <li class="nav-item"><a class="nav-link" asp-controller="MiCuentaWeb" asp-action="Perfil">Mi perfil</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-controller="SoporteWeb" asp-action="Index">Ayuda</a></li>
                     }
                     @if (User.IsInRole("Administrador") || User.IsInRole("Operador"))
                     {
                         <li class="nav-item"><a class="nav-link" asp-controller="Panel" asp-action="Index">Panel</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-controller="SoporteWeb" asp-action="Index">Atención al cliente</a></li>
                         <li class="nav-item"><a class="nav-link" asp-controller="ReservasWeb" asp-action="Index">Reservas</a></li>
                         <li class="nav-item"><a class="nav-link" asp-controller="ToursAdmin" asp-action="Index">Gestionar tours</a></li>
                         <li class="nav-item dropdown">
