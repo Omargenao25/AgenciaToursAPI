@@ -12,6 +12,7 @@ on:
       - fix/destinos-duracion-solo-horas-540
       - feature/toursmart-pago-flexible-542
       - fix/toursmart-pagos-ux-543
+      - feature/toursmart-pagos-saldo-confirmada-544
   pull_request:
     branches:
       - master
