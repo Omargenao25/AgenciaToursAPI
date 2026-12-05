@@ -67,8 +67,13 @@ public sealed class AdelantosWebController(IHttpClientFactory factory, IMemoryCa
                 Total = estado.Total, Pagado = estado.Pagado, Devuelto = estado.Devuelto,
                 PorcentajeAdelanto = estado.PorcentajeAdelanto,
                 VencePendienteUtc = estado.VencePendienteUtc,
+                // El adelanto es un mínimo, no un límite de pago.
+                // Si el mínimo ya está cubierto pero la reserva sigue pendiente,
+                // sugerimos el saldo; el cliente puede elegir el total en la vista.
                 Monto = Math.Min(Math.Max(0, estado.Total - (estado.Pagado - estado.Devuelto)),
-                    Math.Max(0, Math.Ceiling(estado.Total * estado.PorcentajeAdelanto) / 100m - (estado.Pagado - estado.Devuelto))),
+                    Math.Max(0, Math.Ceiling(estado.Total * estado.PorcentajeAdelanto) / 100m - (estado.Pagado - estado.Devuelto))) is var faltante && faltante > 0
+                        ? faltante
+                        : Math.Max(0, estado.Total - (estado.Pagado - estado.Devuelto)),
                 Comprobantes = items ?? new()
             };
             ViewBag.InstruccionesTransferencia = configuration["Pagos:InstruccionesTransferencia"];
