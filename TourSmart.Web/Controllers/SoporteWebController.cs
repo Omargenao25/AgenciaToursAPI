@@ -46,9 +46,28 @@ public sealed class SoporteWebController(IHttpClientFactory factory, IMemoryCach
             Response.Headers.CacheControl = "private, no-store";
             return View(items);
         }
-        catch (HttpRequestException) { TempData["Error"] = "No se pudieron consultar los casos. Revisa la conexión con la API."; }
-        catch (TaskCanceledException) when (!ct.IsCancellationRequested) { TempData["Error"] = "La consulta tardó demasiado."; }
-        return RedirectToAction("Index", "Panel");
+        catch (HttpRequestException ex)
+        {
+            // No redirigir silenciosamente al panel: parecía que el enlace de Ayuda
+            // no hacía nada. Dejar visible el problema y permitir abrir el formulario.
+            ViewBag.ErrorSoporte = ex.StatusCode switch
+            {
+                HttpStatusCode.InternalServerError =>
+                    "No se pudo leer el Centro de Ayuda. Comprueba que la migración CentroAyudaTickets esté aplicada a la base de datos utilizada por la API.",
+                HttpStatusCode.NotFound =>
+                    "La API aún no reconoce el módulo de soporte. Reinicia la API con la rama feature/toursmart-centro-ayuda-538.",
+                HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden =>
+                    "La API rechazó la sesión. Cierra sesión y vuelve a iniciar.",
+                _ => "No se pudieron consultar las solicitudes. Comprueba que la API esté encendida."
+            };
+        }
+        catch (TaskCanceledException) when (!ct.IsCancellationRequested)
+        {
+            ViewBag.ErrorSoporte = "La consulta de soporte tardó demasiado. Verifica la API y la conexión SQL.";
+        }
+        ViewBag.EsPersonal = EsPersonal;
+        Response.Headers.CacheControl = "private, no-store";
+        return View(new List<TicketSoporteItem>());
     }
 
     [Authorize(Roles = "Cliente")]
