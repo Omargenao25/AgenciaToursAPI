@@ -8,6 +8,7 @@ on:
       - upgrade/toursmart-net10
       - audit/toursmart-stabilization-537
       - feature/toursmart-centro-ayuda-538
+      - feature/toursmart-aventuras-realizadas-539
   pull_request:
     branches:
       - master
