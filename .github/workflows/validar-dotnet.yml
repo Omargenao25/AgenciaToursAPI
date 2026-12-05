@@ -6,12 +6,14 @@ on:
       - feature/toursmart-integrador-ii
       - feature/toursmart-visual-530
       - upgrade/toursmart-net10
+      - audit/toursmart-stabilization-537
   pull_request:
     branches:
       - master
       - feature/toursmart-integrador-ii
       - feature/toursmart-visual-530
       - fix/verificacion-correo-boton-535
+      - upgrade/toursmart-net10
 
 permissions:
   contents: read

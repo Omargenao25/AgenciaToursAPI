@@ -109,6 +109,15 @@ namespace AgenciaToursAPI.Controllers
                 return BadRequest("Ya existe otro usuario con ese correo." );
             }
 
+            // Una cuenta de viajero está vinculada a Clientes.Correo y a su
+            // confirmación de email. Cambiar sólo Usuarios.Correo dejaría
+            // identidades inconsistentes y marcaría verificado un correo nuevo.
+            // El cambio de correo del viajero requiere un flujo dedicado
+            // que actualice ambos registros y vuelva a verificar la dirección.
+            if (usuario.ClienteId.HasValue &&
+                !string.Equals(usuario.Correo, correoNormalizado, StringComparison.Ordinal))
+                return Conflict("El correo de un viajero no puede cambiarse desde administración. Requiere un proceso de verificación de la nueva dirección.");
+
             usuario.Nombre = dto.Nombre.Trim();
             usuario.Correo = correoNormalizado;
 

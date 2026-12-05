@@ -61,7 +61,7 @@
                     <div class="summary-row"><span>Cupos disponibles</span><strong>@Model.CuposDisponibles / @Model.CapacidadMaxima</strong></div>
                     @if (Model.Reservable)
                     {
-                        <div class="booking-status">✓ Hay plazas disponibles</div>
+                        <div class="booking-status">✓ @Model.CuposDisponibles @(Model.CuposDisponibles == 1 ? "plaza disponible" : "plazas disponibles") de @Model.CapacidadMaxima. Puedes reservar hasta @Model.CuposDisponibles @(Model.CuposDisponibles == 1 ? "persona" : "personas").</div>
                     }
                     else
                     {
