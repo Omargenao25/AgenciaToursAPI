@@ -7,6 +7,7 @@ on:
       - feature/toursmart-visual-530
       - upgrade/toursmart-net10
       - audit/toursmart-stabilization-537
+      - feature/toursmart-centro-ayuda-538
   pull_request:
     branches:
       - master

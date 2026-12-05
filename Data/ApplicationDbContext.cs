@@ -36,6 +36,8 @@ namespace AgenciaToursAPI.Data
         public DbSet<ReembolsoReserva> ReembolsosReserva { get; set; }
 
         public DbSet<Usuario> Usuarios { get; set; }
+        public DbSet<TicketSoporte> TicketsSoporte { get; set; }
+        public DbSet<MensajeSoporte> MensajesSoporte { get; set; }
 
         public DbSet<RecuperacionContrasena> RecuperacionesContrasena { get; set; }
         public DbSet<VerificacionCorreo> VerificacionesCorreo { get; set; }
@@ -58,6 +60,31 @@ namespace AgenciaToursAPI.Data
                 .HasOne(v => v.Usuario).WithMany()
                 .HasForeignKey(v => v.UsuarioId)
                 .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<TicketSoporte>()
+                .HasOne(t => t.ClienteUsuario).WithMany()
+                .HasForeignKey(t => t.ClienteUsuarioId).OnDelete(DeleteBehavior.NoAction);
+            modelBuilder.Entity<TicketSoporte>()
+                .HasOne(t => t.Reserva).WithMany()
+                .HasForeignKey(t => t.ReservaId).OnDelete(DeleteBehavior.NoAction);
+            modelBuilder.Entity<TicketSoporte>()
+                .HasIndex(t => new { t.ClienteUsuarioId, t.CreadoUtc });
+            modelBuilder.Entity<TicketSoporte>()
+                .HasIndex(t => new { t.Estado, t.ActualizadoUtc });
+            modelBuilder.Entity<TicketSoporte>()
+                .ToTable(t => t.HasCheckConstraint("CK_TicketsSoporte_Estado",
+                    "[Estado] IN (N'Abierta', N'EnRevision', N'Respondida', N'Cerrada')"));
+            modelBuilder.Entity<TicketSoporte>()
+                .ToTable(t => t.HasCheckConstraint("CK_TicketsSoporte_Tipo",
+                    "[Tipo] IN (N'Consulta', N'Reclamacion', N'Sugerencia')"));
+            modelBuilder.Entity<MensajeSoporte>()
+                .HasOne(m => m.TicketSoporte).WithMany(t => t.Mensajes)
+                .HasForeignKey(m => m.TicketSoporteId).OnDelete(DeleteBehavior.Cascade);
+            modelBuilder.Entity<MensajeSoporte>()
+                .HasOne(m => m.AutorUsuario).WithMany()
+                .HasForeignKey(m => m.AutorUsuarioId).OnDelete(DeleteBehavior.NoAction);
+            modelBuilder.Entity<MensajeSoporte>()
+                .HasIndex(m => new { m.TicketSoporteId, m.CreadoUtc });
 
             modelBuilder.Entity<Pais>()
                 .HasIndex(p => p.Nombre)
