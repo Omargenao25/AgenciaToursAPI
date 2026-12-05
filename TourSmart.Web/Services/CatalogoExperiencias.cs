@@ -12,7 +12,7 @@ public static class CatalogoExperiencias
     // Un tour que simplemente pasó de fecha NO demuestra que se realizó.
     // La existencia del cierre operativo es la evidencia registrada por la agencia.
     public static bool FueRealizada(TourCard tour, DateTime ahora) =>
-        tour.CerradoOperativo && !EsProxima(tour, ahora);
+        tour.CerradoOperativo && tour.Estado == "Finalizado" && !EsProxima(tour, ahora);
 
     public static IReadOnlyList<TourCard> Proximas(IEnumerable<TourCard> tours, DateTime ahora) =>
         tours.Where(t => EsProxima(t, ahora)).OrderBy(t => t.Fecha).ThenBy(t => t.Hora).ToList();
