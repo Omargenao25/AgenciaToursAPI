@@ -2,45 +2,97 @@
 @{
     ViewData["Title"] = "Centro de ayuda";
     var personal = ViewBag.EsPersonal is true;
+    var abiertos = Model.Count(t => t.Estado == "Abierta");
+    var revision = Model.Count(t => t.Estado == "EnRevision");
+    var respondidos = Model.Count(t => t.Estado == "Respondida");
+    var cerrados = Model.Count(t => t.Estado == "Cerrada");
 }
-<section class="inner-hero dashboard-hero"><div class="container">
-    <span class="eyebrow">TOURSMART RD · ATENCIÓN AL VIAJERO</span>
-    <h1>@(personal ? "Atención al" : "Centro de") <em>@(personal ? "cliente" : "ayuda")</em></h1>
-    <p>@(personal ? "Revisa y responde las solicitudes de tus viajeros." : "Consulta tus solicitudes y comunícate directamente con la agencia.")</p>
-</div></section>
-<section class="section-space"><div class="container">
-    @if (TempData["Exito"] is string exito) { <div class="alert alert-success" role="status">@exito</div> }
-    @if (TempData["Error"] is string error) { <div class="alert alert-warning" role="alert">@error</div> }
-    @if (ViewBag.ErrorSoporte is string problema) { <div class="alert alert-warning" role="alert"><strong>No se pudo cargar el historial de solicitudes.</strong><p class="mb-0 mt-2">@problema</p></div> }
-    <div class="d-flex justify-content-between align-items-center gap-3 flex-wrap mb-4">
-        <h2 class="h4 mb-0">@(personal ? "Bandeja de solicitudes" : "Mis solicitudes")</h2>
-        @if (!personal) { <a class="btn btn-accent" asp-controller="SoporteWeb" asp-action="Nuevo">+ Nueva solicitud ↗</a> }
+<section class="inner-hero dashboard-hero ts-support-hero">
+    <div class="container">
+        <span class="eyebrow">TOURSMART RD · @(personal ? "GESTIÓN DE SOPORTE" : "ATENCIÓN AL VIAJERO")</span>
+        <h1>@(personal ? "Atención al" : "Centro de") <em>@(personal ? "cliente" : "ayuda")</em></h1>
+        <p>@(personal ? "Responde, da seguimiento y finaliza las solicitudes de los viajeros." : "Estamos aquí para ayudarte. Consulta, escribe y sigue tus solicitudes en un solo lugar.")</p>
     </div>
-    @if (!Model.Any())
-    {
-        <div class="ts-client-surface p-4">
-            <h3 class="h5">Todavía no hay solicitudes</h3>
-            <p class="text-secondary mb-0">@(personal ? "Los mensajes nuevos aparecerán aquí." : "Si necesitas asistencia, envía tu primera consulta.")</p>
+</section>
+<section class="section-space ts-support-section">
+    <div class="container">
+        @if (TempData["Exito"] is string exito) { <div class="alert alert-success" role="status">@exito</div> }
+        @if (TempData["Error"] is string error) { <div class="alert alert-warning" role="alert">@error</div> }
+        @if (ViewBag.ErrorSoporte is string problema)
+        {
+            <div class="alert alert-warning" role="alert"><strong>No se pudo cargar el historial de solicitudes.</strong><p class="mb-0 mt-2">@problema</p></div>
+        }
+
+        <div class="ts-support-toolbar">
+            <div>
+                <span class="ts-support-kicker">GESTIÓN DE SOLICITUDES</span>
+                <h2>@(personal ? "Bandeja de atención" : "Mis solicitudes")</h2>
+                <p>@(personal ? "Consulta los casos que necesitan atención y revisa su historial." : "Revisa las respuestas de la agencia o inicia una nueva conversación.")</p>
+            </div>
+            @if (!personal)
+            {
+                <a class="btn btn-accent ts-support-new" asp-controller="SoporteWeb" asp-action="Nuevo">+ Nueva solicitud <span aria-hidden="true">↗</span></a>
+            }
         </div>
-    }
-    else
-    {
-        <div class="table-responsive ts-client-surface p-3">
-            <table class="table table-hover align-middle">
-                <thead><tr><th>Caso</th><th>Tipo</th><th>Asunto</th>@if (personal) { <th>Viajero</th> }<th>Estado</th><th>Última actividad (UTC)</th><th></th></tr></thead>
-                <tbody>
+
+        <div class="ts-support-stats" aria-label="Resumen de estados">
+            <div class="ts-support-stat"><span>Todos los casos</span><strong>@Model.Count</strong></div>
+            <div class="ts-support-stat"><span>Abiertos</span><strong>@abiertos</strong></div>
+            <div class="ts-support-stat"><span>En revisión</span><strong>@revision</strong></div>
+            <div class="ts-support-stat"><span>Respondidos</span><strong>@respondidos</strong></div>
+            <div class="ts-support-stat"><span>Finalizados</span><strong>@cerrados</strong></div>
+        </div>
+
+        @if (!Model.Any())
+        {
+            <div class="ts-support-empty">
+                <span class="ts-support-empty-icon" aria-hidden="true">✉</span>
+                <h3>@(ViewBag.ErrorSoporte is string ? "Historial temporalmente no disponible" : "Todavía no hay solicitudes")</h3>
+                <p>@(personal ? "Cuando los viajeros escriban, sus solicitudes aparecerán aquí." : "¿Tienes una pregunta sobre un tour o una reserva? Nuestro equipo puede ayudarte.")</p>
+                @if (!personal)
+                {
+                    <a class="btn btn-accent" asp-controller="SoporteWeb" asp-action="Nuevo">Crear mi primera solicitud ↗</a>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="ts-support-grid">
                 @foreach (var t in Model)
                 {
-                    <tr>
-                        <td>#@t.Id</td><td>@t.Tipo</td><td>@t.Asunto</td>
-                        @if (personal) { <td>@t.Cliente</td> }
-                        <td><span class="badge @(t.Estado == "Cerrada" ? "bg-secondary" : t.Estado == "Respondida" ? "bg-success" : "bg-info text-dark")">@t.Estado</span></td>
-                        <td>@t.ActualizadoUtc.ToString("dd/MM/yyyy HH:mm")</td>
-                        <td><a asp-controller="SoporteWeb" asp-action="Detalle" asp-route-id="@t.Id" class="btn btn-sm btn-outline-primary">Ver caso</a></td>
-                    </tr>
+                    var estadoClase = t.Estado switch
+                    {
+                        "Cerrada" => "is-closed",
+                        "Respondida" => "is-answered",
+                        "EnRevision" => "is-review",
+                        _ => "is-open"
+                    };
+                    var etiqueta = t.Estado switch
+                    {
+                        "Cerrada" => "Finalizado",
+                        "Respondida" => "Respondido",
+                        "EnRevision" => "En revisión",
+                        _ => "Abierto"
+                    };
+                    <article class="ts-support-ticket">
+                        <div class="ts-support-ticket-top">
+                            <span class="ts-support-ticket-number">CASO #@t.Id</span>
+                            <span class="ts-support-state @estadoClase">@etiqueta</span>
+                        </div>
+                        <h3><a asp-controller="SoporteWeb" asp-action="Detalle" asp-route-id="@t.Id">@t.Asunto</a></h3>
+                        <p class="ts-support-ticket-kind">@((t.Tipo == "Reclamacion") ? "Reclamación" : t.Tipo)</p>
+                        <dl class="ts-support-ticket-facts">
+                            @if (personal)
+                            {
+                                <div><dt>Viajero</dt><dd>@t.Cliente</dd></div>
+                            }
+                            <div><dt>Reserva</dt><dd>@(t.ReservaId.HasValue ? "#" + t.ReservaId.Value : "Sin vincular")</dd></div>
+                            <div><dt>Última actividad</dt><dd>@t.ActualizadoUtc.ToString("dd/MM/yyyy · HH:mm") UTC</dd></div>
+                        </dl>
+                        <a class="ts-support-view" asp-controller="SoporteWeb" asp-action="Detalle" asp-route-id="@t.Id">Abrir conversación <span aria-hidden="true">↗</span></a>
+                    </article>
                 }
-                </tbody>
-            </table>
-        </div>
-    }
-</div></section>
+            </div>
+        }
+    </div>
+</section>
