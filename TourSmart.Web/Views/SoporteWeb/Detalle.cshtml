@@ -1,0 +1,55 @@
+@model TourSmart.Web.Models.TicketSoporteDetalle
+@{
+    ViewData["Title"] = "Solicitud #" + Model.Id;
+    var personal = ViewBag.EsPersonal is true;
+}
+<section class="inner-hero dashboard-hero"><div class="container">
+    <a class="back-link" asp-controller="SoporteWeb" asp-action="Index">← Centro de ayuda</a>
+    <span class="eyebrow">CASO #@Model.Id · @Model.Tipo</span>
+    <h1>@Model.Asunto</h1>
+    <p>Estado: <strong>@Model.Estado</strong> · Registrado @Model.CreadoUtc.ToString("dd/MM/yyyy HH:mm") UTC</p>
+</div></section>
+<section class="section-space"><div class="container" style="max-width:950px">
+    @if (TempData["Exito"] is string exito) { <div class="alert alert-success" role="status">@exito</div> }
+    @if (TempData["Error"] is string error) { <div class="alert alert-warning" role="alert">@error</div> }
+    @if (personal)
+    {
+        <form asp-controller="SoporteWeb" asp-action="Estado" asp-route-id="@Model.Id" method="post" class="ts-client-surface p-3 mb-4 d-flex gap-3 align-items-center flex-wrap">
+            @Html.AntiForgeryToken()
+            <label for="estado" class="fw-bold">Estado del caso</label>
+            <select name="estado" id="estado" class="form-select" style="max-width:230px">
+                @foreach (var estado in new[] {"Abierta", "EnRevision", "Respondida", "Cerrada"})
+                {
+                    <option value="@estado" selected="@(Model.Estado == estado)">@estado</option>
+                }
+            </select>
+            <button type="submit" class="btn btn-dark-pill">Actualizar estado</button>
+        </form>
+    }
+    <div class="ts-client-surface p-4">
+        <h2 class="h4 mb-4">Conversación</h2>
+        @foreach (var mensaje in Model.Mensajes)
+        {
+            <article class="p-3 mb-3 border rounded-3 @(mensaje.EsPersonal ? "bg-light" : "")">
+                <div class="d-flex justify-content-between gap-3 flex-wrap">
+                    <strong>@(mensaje.EsPersonal ? "Agencia · " : "Viajero · ")@mensaje.Autor</strong>
+                    <small class="text-secondary">@mensaje.CreadoUtc.ToString("dd/MM/yyyy HH:mm") UTC</small>
+                </div>
+                <p class="mb-0 mt-2" style="white-space:pre-wrap;overflow-wrap:anywhere">@mensaje.Contenido</p>
+            </article>
+        }
+        @if (Model.Estado != "Cerrada")
+        {
+            <form asp-controller="SoporteWeb" asp-action="Responder" asp-route-id="@Model.Id" method="post" class="mt-4">
+                @Html.AntiForgeryToken()
+                <label for="Mensaje" class="form-label fw-bold">Responder</label>
+                <textarea id="Mensaje" name="Mensaje" class="form-control" rows="4" maxlength="3000" required placeholder="Escribe tu respuesta..."></textarea>
+                <button type="submit" class="btn btn-accent mt-3">Enviar respuesta ↗</button>
+            </form>
+        }
+        else
+        {
+            <p class="alert alert-secondary mt-3">Este caso está cerrado. Si necesitas más ayuda, puedes crear otra solicitud.</p>
+        }
+    </div>
+</div></section>
