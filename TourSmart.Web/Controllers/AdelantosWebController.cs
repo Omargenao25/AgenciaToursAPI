@@ -80,7 +80,7 @@ public sealed class AdelantosWebController(IHttpClientFactory factory, IMemoryCa
         }
         catch (HttpRequestException)
         {
-            TempData["Error"] = "No fue posible consultar los adelantos. Intenta nuevamente.";
+            TempData["Error"] = "No fue posible consultar los pagos. Intenta nuevamente.";
         }
         catch (TaskCanceledException) when (!ct.IsCancellationRequested)
         {
@@ -122,7 +122,7 @@ public sealed class AdelantosWebController(IHttpClientFactory factory, IMemoryCa
                 resp.StatusCode switch
                 {
                     HttpStatusCode.Created => "Comprobante recibido. La agencia revisará la transferencia. No constituye un pago aprobado.",
-                    HttpStatusCode.Conflict => "La reserva está vencida, no está pendiente o ya hay un comprobante por revisar. Consulta el estado.",
+                    HttpStatusCode.Conflict => "No se pudo reportar: revisa si el tour ya inició, si existe otro comprobante en revisión, si la referencia está duplicada o si la reserva no tiene saldo.",
                     HttpStatusCode.BadRequest => "El monto, la referencia o el archivo no son válidos.",
                     HttpStatusCode.NotFound => "No se encontró esta reserva en tu cuenta.",
                     _ => $"No se pudo reportar el comprobante (HTTP {(int)resp.StatusCode})."
@@ -216,7 +216,7 @@ public sealed class AdelantosWebController(IHttpClientFactory factory, IMemoryCa
             TempData[resp.IsSuccessStatusCode ? "Exito" : "Error"] = resp.StatusCode switch
             {
                 HttpStatusCode.OK when accion == "aprobar" =>
-                    "Transferencia verificada y abono registrado. Ahora revisa si cumple el mínimo para confirmar la reserva.",
+                    "Transferencia verificada y abono registrado. Si la reserva aún está pendiente, revisa si ya puede confirmarse.",
                 HttpStatusCode.NoContent when accion == "rechazar" => "Comprobante rechazado con motivo registrado.",
                 HttpStatusCode.Conflict => "La reserva o el comprobante cambió. Revisa pagos, saldo y estado antes de continuar.",
                 HttpStatusCode.NotFound => "No se encontró el comprobante.",
