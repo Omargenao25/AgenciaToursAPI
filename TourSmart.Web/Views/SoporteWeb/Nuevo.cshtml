@@ -1,0 +1,59 @@
+@model TourSmart.Web.Models.NuevoTicketSoporte
+@{ ViewData["Title"] = "Nueva solicitud de ayuda"; }
+<section class="inner-hero dashboard-hero ts-support-hero">
+    <div class="container">
+        <a class="back-link" asp-controller="SoporteWeb" asp-action="Index">← Mi centro de ayuda</a>
+        <span class="eyebrow">TOURSMART RD · ESTAMOS PARA AYUDARTE</span>
+        <h1>Cuéntanos cómo <em>ayudarte.</em></h1>
+        <p>Envía tu consulta, reclamación o sugerencia. Nuestro equipo responderá desde tu cuenta de viajero.</p>
+    </div>
+</section>
+<section class="section-space ts-support-section">
+    <div class="container" style="max-width:830px">
+        <div class="ts-support-toolbar">
+            <div>
+                <span class="ts-support-kicker">NUEVO CASO</span>
+                <h2>Tu solicitud</h2>
+                <p>No necesitas tener una reserva. Vincularla es opcional.</p>
+            </div>
+        </div>
+        <div class="ts-support-new-form">
+            <form asp-controller="SoporteWeb" asp-action="Nuevo" method="post">
+                @Html.AntiForgeryToken()
+                <div asp-validation-summary="ModelOnly" class="alert alert-warning" role="alert"></div>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label asp-for="Tipo" class="form-label fw-bold">¿En qué podemos ayudarte?</label>
+                        <select asp-for="Tipo" class="form-select">
+                            <option value="Consulta">Consulta general</option>
+                            <option value="Reclamacion">Reclamación o inconveniente</option>
+                            <option value="Sugerencia">Sugerencia</option>
+                        </select>
+                        <span asp-validation-for="Tipo" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="ReservaId" class="form-label fw-bold">Número de reserva (opcional)</label>
+                        <input asp-for="ReservaId" type="number" min="1" class="form-control" placeholder="Ej. 125" />
+                        <span asp-validation-for="ReservaId" class="text-danger small"></span>
+                        <small class="text-secondary">Solo puedes asociar tus propias reservas.</small>
+                    </div>
+                    <div class="col-12">
+                        <label asp-for="Asunto" class="form-label fw-bold">Asunto</label>
+                        <input asp-for="Asunto" class="form-control" maxlength="120" minlength="5" required placeholder="Ej. Consulta sobre el punto de encuentro" />
+                        <span asp-validation-for="Asunto" class="text-danger small"></span>
+                    </div>
+                    <div class="col-12">
+                        <label asp-for="Mensaje" class="form-label fw-bold">Describe tu solicitud</label>
+                        <textarea asp-for="Mensaje" class="form-control" rows="6" minlength="10" maxlength="3000" required placeholder="Cuéntanos qué pasó y cómo podemos ayudarte."></textarea>
+                        <span asp-validation-for="Mensaje" class="text-danger small"></span>
+                        <small class="text-secondary">No incluyas contraseñas ni datos bancarios sensibles.</small>
+                    </div>
+                </div>
+                <div class="ts-support-reply-bottom mt-4">
+                    <a asp-controller="SoporteWeb" asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
+                    <button class="btn btn-accent" type="submit">Enviar solicitud ↗</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>

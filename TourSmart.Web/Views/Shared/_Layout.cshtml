@@ -11,6 +11,8 @@
     <link rel="stylesheet" href="~/css/redesign.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/toursmart-v3.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/toursmart-premium-530.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/toursmart-soporte-538.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/toursmart-aventuras-539.css" asp-append-version="true" />
 </head>
 <body>
     <a class="ts-skip" href="#contenido-principal">Saltar al contenido</a>
@@ -26,10 +28,12 @@
                     {
                         <li class="nav-item"><a class="nav-link" asp-controller="MiCuentaWeb" asp-action="MisReservas">Mis reservas</a></li>
                         <li class="nav-item"><a class="nav-link" asp-controller="MiCuentaWeb" asp-action="Perfil">Mi perfil</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-controller="SoporteWeb" asp-action="Index">Ayuda</a></li>
                     }
                     @if (User.IsInRole("Administrador") || User.IsInRole("Operador"))
                     {
                         <li class="nav-item"><a class="nav-link" asp-controller="Panel" asp-action="Index">Panel</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-controller="SoporteWeb" asp-action="Index">Atención al cliente</a></li>
                         <li class="nav-item"><a class="nav-link" asp-controller="ReservasWeb" asp-action="Index">Reservas</a></li>
                         <li class="nav-item"><a class="nav-link" asp-controller="ToursAdmin" asp-action="Index">Gestionar tours</a></li>
                         <li class="nav-item dropdown">
@@ -89,7 +93,7 @@
     <footer class="site-footer">
         <div class="container py-5 d-flex flex-wrap justify-content-between align-items-start gap-4">
             <div><span class="ts-footer-eyebrow">PLANEA · DESCUBRE · VIAJA</span><div class="brand footer-brand"><span class="brand-mark">✦</span> TourSmart<span class="brand-rd">RD</span></div><p class="footer-copy mt-2 mb-0">Cada destino merece una gran historia.<br />Encuentra la próxima con TourSmart RD.</p></div>
-            <div class="d-flex flex-column gap-2 align-items-start align-items-md-end"><div class="ts-footer-links"><a class="footer-copy" asp-controller="Tours" asp-action="Index">Excursiones</a><a class="footer-copy" asp-controller="Home" asp-action="Index">Inicio</a>@if (User.Identity?.IsAuthenticated == true) { <a class="footer-copy" asp-controller="Panel" asp-action="Index">Mi espacio</a> }</div><div class="footer-copy">Proyecto Integrador II · Plataforma turística en desarrollo<br />© @DateTime.Now.Year TourSmart RD</div></div>
+            <div class="d-flex flex-column gap-2 align-items-start align-items-md-end"><div class="ts-footer-links"><a class="footer-copy" asp-controller="Tours" asp-action="Index">Excursiones</a><a class="footer-copy" asp-controller="Tours" asp-action="Aventuras">Nuestras aventuras</a><a class="footer-copy" asp-controller="Home" asp-action="Index">Inicio</a>@if (User.Identity?.IsAuthenticated == true) { <a class="footer-copy" asp-controller="Panel" asp-action="Index">Mi espacio</a> }</div><div class="footer-copy">Proyecto Integrador II · Plataforma turística en desarrollo<br />© @DateTime.Now.Year TourSmart RD</div></div>
         </div>
     </footer>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>

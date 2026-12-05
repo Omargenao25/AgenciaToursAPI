@@ -11,7 +11,11 @@
 </section>
 <section class="section-space catalog-section">
     <div class="container">
-        <div class="ts-v3-filter-heading"><div><span class="eyebrow">ENCUENTRA TU EXPERIENCIA</span><h2>Explora a tu ritmo.</h2></div><span class="ts-v3-filter-hint">Ajusta los filtros y descubre los tours disponibles.</span></div>
+        <nav class="ts-catalog-tabs" aria-label="Explorar experiencias">
+            <a class="is-active" asp-controller="Tours" asp-action="Index" aria-current="page">✦ Próximas experiencias</a>
+            <a asp-controller="Tours" asp-action="Aventuras">✓ Nuestras aventuras realizadas</a>
+        </nav>
+        <div class="ts-v3-filter-heading"><div><span class="eyebrow">ENCUENTRA TU EXPERIENCIA</span><h2>Explora a tu ritmo.</h2></div><span class="ts-v3-filter-hint">Aquí encontrarás las excursiones futuras; las realizadas están en Nuestras aventuras.</span></div>
         <form method="get" asp-controller="Tours" asp-action="Index" class="search-bar row g-3 align-items-end">
             <div class="col-lg-4">
                 <label for="busqueda" class="form-label">Buscar experiencia</label>
@@ -77,7 +81,7 @@
         }
         else if (!Model.Tours.Any())
         {
-            <div class="empty-box">No encontramos tours con esos filtros. <a asp-controller="Tours" asp-action="Index">Ver todos los tours</a>.</div>
+            <div class="empty-box">No encontramos próximas experiencias con esos filtros. <a asp-controller="Tours" asp-action="Index">Quitar filtros</a> o <a asp-controller="Tours" asp-action="Aventuras">conocer nuestras aventuras realizadas</a>.</div>
         }
         else
         {

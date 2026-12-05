@@ -1,0 +1,74 @@
+/* TourSmart RD 5.38 — Centro de Ayuda; estilos aislados del resto de la web. */
+.ts-support-section{background:linear-gradient(180deg,#f4faf8 0%,#f8fbfa 100%);min-height:50vh}
+.ts-support-hero{position:relative;overflow:hidden}
+.ts-support-toolbar,.ts-support-case-heading{display:flex;align-items:center;justify-content:space-between;gap:1.5rem;flex-wrap:wrap;margin-bottom:1.6rem}
+.ts-support-toolbar h2,.ts-support-case-heading h2{font-size:clamp(1.6rem,2.2vw,2.15rem);letter-spacing:-.035em;margin:.3rem 0 .4rem;color:#0a3540;font-weight:800}
+.ts-support-toolbar p,.ts-support-case-heading p,.ts-support-action-copy p{color:#687d83;margin:0;line-height:1.65}
+.ts-support-kicker{font-size:.73rem;font-weight:850;letter-spacing:.13em;color:#078c88}
+.ts-support-new{box-shadow:0 12px 24px #008b8724}
+.ts-support-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1rem;margin-bottom:1.8rem}
+.ts-support-stat,.ts-support-case-facts>div{border:1px solid #dbeae8;border-radius:18px;background:#fff;box-shadow:0 6px 23px #0a384609;padding:1.15rem 1.25rem;display:flex;flex-direction:column;gap:.35rem}
+.ts-support-stat span,.ts-support-case-facts span{font-size:.83rem;color:#647d81;font-weight:600}
+.ts-support-stat strong{font-size:2rem;line-height:1.2;color:#103d47;font-weight:850}
+.ts-support-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.2rem}
+.ts-support-ticket{border:1px solid #deece8;border-radius:22px;background:#fff;box-shadow:0 13px 36px #0a3c4510;padding:1.4rem;display:flex;flex-direction:column;min-width:0;transition:transform .18s ease,box-shadow .18s ease}
+.ts-support-ticket:hover{transform:translateY(-3px);box-shadow:0 19px 45px #0a3c4518}
+.ts-support-ticket-top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.65rem;margin-bottom:.8rem}
+.ts-support-ticket-number{font-size:.77rem;font-weight:900;color:#0a8e89;letter-spacing:.11em}
+.ts-support-ticket h3{font-weight:800;font-size:1.25rem;line-height:1.35;letter-spacing:-.02em;margin:0 0 .45rem;overflow-wrap:anywhere}
+.ts-support-ticket h3 a{color:#143b46;text-decoration:none}
+.ts-support-ticket h3 a:hover{color:#008985}
+.ts-support-ticket-kind{color:#657f84;font-size:.92rem;margin-bottom:1.2rem}
+.ts-support-ticket-facts{display:grid;gap:.65rem;margin:0 0 1.2rem}
+.ts-support-ticket-facts div{display:flex;justify-content:space-between;gap:1rem;border-bottom:1px solid #eef4f3;padding-bottom:.55rem}
+.ts-support-ticket-facts dt{font-size:.87rem;font-weight:600;color:#688085}
+.ts-support-ticket-facts dd{font-size:.88rem;font-weight:750;color:#163f49;margin:0;text-align:right;overflow-wrap:anywhere}
+.ts-support-view{display:flex;justify-content:space-between;align-items:center;gap:1rem;background:#eaf8f5;color:#087c77;text-decoration:none;border-radius:13px;padding:.85rem 1rem;font-weight:800;margin-top:auto}
+.ts-support-view:hover{background:#d7f2ed;color:#075d59}
+.ts-support-state{display:inline-flex;align-items:center;justify-content:center;gap:.3rem;border-radius:999px;padding:.42rem .8rem;font-size:.76rem;font-weight:850;line-height:1.25;white-space:nowrap}
+.ts-support-state.is-open{background:#e0f3ff;color:#0e638d}
+.ts-support-state.is-review{background:#fff0c7;color:#91630f}
+.ts-support-state.is-answered{background:#dcf9e7;color:#127445}
+.ts-support-state.is-closed{background:#edf0f3;color:#54626f}
+.ts-support-empty{text-align:center;background:#fff;border:1px dashed #afdbd3;border-radius:24px;padding:3.5rem 1.5rem;box-shadow:0 12px 32px #073f4b0a}
+.ts-support-empty-icon{display:inline-grid;place-items:center;width:72px;height:72px;border-radius:22px;background:#e3f7f1;color:#14796d;font-size:2.2rem;margin-bottom:1.2rem}
+.ts-support-empty h3{font-size:1.4rem;font-weight:800;color:#123c47}
+.ts-support-empty p{color:#698086;margin:0 auto 1.5rem;max-width:480px}
+.ts-support-detail-container{max-width:1080px}
+.ts-support-case-heading h2 .ts-support-state{vertical-align:middle;margin-left:.4rem}
+.ts-support-case-facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem;margin-bottom:1.4rem}
+.ts-support-case-facts strong{font-weight:800;color:#103d47;overflow-wrap:anywhere}
+.ts-support-action-panel{display:flex;align-items:center;justify-content:space-between;gap:1.5rem;flex-wrap:wrap;border:1px solid #d7e9e5;border-radius:22px;background:linear-gradient(115deg,#ffffff,#ecf9f5);padding:1.5rem;margin-bottom:1.4rem;box-shadow:0 11px 28px #0b41450b}
+.ts-support-action-copy{flex:1 1 250px}
+.ts-support-action-copy h3{font-size:1.24rem;font-weight:850;color:#123d48;margin:.4rem 0}
+.ts-support-actions{display:flex;align-items:center;gap:.65rem;flex-wrap:wrap}
+.ts-support-actions form{margin:0}
+.ts-support-actions .btn{min-height:43px;border-radius:12px;font-weight:750}
+.ts-support-conversation{background:#fff;border:1px solid #dbe9e7;border-radius:24px;box-shadow:0 12px 36px #0b3a4710;padding:1.5rem}
+.ts-support-conversation-head{display:flex;align-items:center;justify-content:space-between;gap:1rem;border-bottom:1px solid #e7f0ee;padding-bottom:1rem;margin-bottom:1.4rem}
+.ts-support-conversation-head h3{font-size:1.35rem;font-weight:850;color:#123e47;margin:.3rem 0 0}
+.ts-support-messages-count{font-size:.83rem;font-weight:700;color:#6c8485}
+.ts-support-thread{display:flex;flex-direction:column;gap:1.15rem}
+.ts-support-message{width:fit-content;max-width:84%;padding:1.1rem 1.2rem;border-radius:19px;min-width:0}
+.ts-support-message.is-client{align-self:flex-start;background:#f4f7f8;border:1px solid #e2e9ed;border-bottom-left-radius:5px}
+.ts-support-message.is-agency{align-self:flex-end;background:#e3f8f3;border:1px solid #bde9df;border-bottom-right-radius:5px}
+.ts-support-message-head{display:flex;align-items:center;gap:.75rem;margin-bottom:.75rem}
+.ts-support-avatar{display:grid;place-items:center;flex:0 0 35px;height:35px;border-radius:11px;color:#fff;background:#126e74;font-weight:800}
+.ts-support-message.is-client .ts-support-avatar{background:#61818a}
+.ts-support-message-meta{display:flex;flex-direction:column;gap:.2rem;min-width:0}
+.ts-support-message-meta strong{font-size:.86rem;color:#153b47;overflow-wrap:anywhere}
+.ts-support-message-meta small{font-size:.75rem;color:#658089}
+.ts-support-message p{margin:0;color:#284750;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}
+.ts-support-reply{border-top:1px solid #e7f0ee;margin-top:1.5rem;padding-top:1.5rem}
+.ts-support-reply textarea{border:1px solid #d3e4e2;border-radius:15px;padding:1rem;min-height:140px;resize:vertical}
+.ts-support-reply textarea:focus{border-color:#06958f;box-shadow:0 0 0 .2rem #06958f1a}
+.ts-support-reply-bottom{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-top:1rem}
+.ts-support-reply-bottom small{color:#6a8086}
+.ts-support-closed-note{margin-top:1.5rem;border-radius:15px;padding:1.2rem;background:#f0f5f5;border:1px solid #dae7e6;color:#36545b}
+.ts-support-closed-note strong{display:block;margin-bottom:.3rem;color:#1b5352}
+.ts-support-new-form{background:#fff;border:1px solid #dbe9e7;box-shadow:0 12px 36px #0b3a4710;border-radius:24px;padding:1.8rem}
+.ts-support-new-form .form-control,.ts-support-new-form .form-select{border-radius:13px;padding:.8rem .95rem;border-color:#d5e5e3}
+@media(max-width:991px){.ts-support-stats{grid-template-columns:repeat(3,minmax(0,1fr))}.ts-support-case-facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:767px){.ts-support-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.ts-support-grid{grid-template-columns:1fr}.ts-support-toolbar,.ts-support-action-panel{align-items:stretch}.ts-support-new{width:100%;text-align:center}.ts-support-message{max-width:96%}.ts-support-ticket-facts div{flex-wrap:wrap}.ts-support-case-facts{gap:.65rem}.ts-support-conversation,.ts-support-action-panel{padding:1rem}.ts-support-reply-bottom .btn{width:100%}}
+@media(max-width:390px){.ts-support-stats{gap:.55rem}.ts-support-stat,.ts-support-case-facts>div{padding:.85rem}.ts-support-case-facts{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.ts-support-ticket{transition:none}.ts-support-ticket:hover{transform:none}}

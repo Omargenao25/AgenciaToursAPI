@@ -2,13 +2,15 @@
 @{
     ViewData["Title"] = Model.Nombre;
     var urlReserva = Url.Action("Reservar", "MiCuentaWeb", new { tourId = Model.Id });
+    var realizada = TourSmart.Web.Services.CatalogoExperiencias.FueRealizada(Model, TourSmart.Web.Services.HorarioAgencia.Ahora);
+    var pasada = Model.Estado == "Finalizado";
 }
 <section class="inner-hero detail-hero">
     <div class="container">
-        <a asp-controller="Tours" asp-action="Index" class="back-link">← Todos los tours</a>
+        <a asp-controller="Tours" asp-action="@(realizada ? "Aventuras" : "Index")" class="back-link">← @(realizada ? "Nuestras aventuras" : "Próximas experiencias")</a>
         <span class="eyebrow">EXPERIENCIA · @Model.Categoria · @Model.Pais</span>
         <h1>@Model.Nombre</h1>
-        <p>Descubre los detalles de tu próxima experiencia en @Model.Destino.</p>
+        <p>@(realizada ? "Conoce una excursión que forma parte de nuestra historia." : pasada ? "Información histórica de una excursión finalizada." : "Descubre los detalles de tu próxima experiencia en " + Model.Destino + ".")</p>
     </div>
 </section>
 <section class="section-space">
@@ -23,7 +25,7 @@
                     }
                     <span>@Model.Destino</span>
                 </div>
-                <h2 class="detail-title mt-5">La aventura comienza <em>aquí.</em></h2>
+                <h2 class="detail-title mt-5">@(realizada ? "Una aventura para" : "La aventura comienza") <em>@(realizada ? "recordar." : "aquí.")</em></h2>
                 @if (!string.IsNullOrWhiteSpace(Model.PuntoEncuentro) || !string.IsNullOrWhiteSpace(Model.InstruccionesSalida) || !string.IsNullOrWhiteSpace(Model.QueLlevar))
                 {
                     <section class="ts-premium-logistics mt-4" aria-labelledby="logisticaTour">
@@ -53,21 +55,31 @@
             <div class="col-lg-4">
                 <aside class="booking-summary">
                     <span class="eyebrow">INFORMACIÓN DEL TOUR</span>
-                    <h3>Tu próxima experiencia</h3>
-                    <div class="summary-price">RD$@Model.Precio.ToString("N0", new System.Globalization.CultureInfo("es-DO")) <small>/ persona</small></div>
+                    <h3>@(realizada ? "Aventura realizada" : pasada ? "Experiencia finalizada" : "Tu próxima experiencia")</h3>
+                    @if (!pasada)
+                    {
+                        <div class="summary-price">RD$@Model.Precio.ToString("N0", new System.Globalization.CultureInfo("es-DO")) <small>/ persona</small></div>
+                    }
                     <div class="summary-row"><span>Fecha</span><strong>@Model.Fecha.ToString("dd/MM/yyyy")</strong></div>
                     <div class="summary-row"><span>Hora</span><strong>@Model.Hora.ToString(@"hh\:mm")</strong></div>
                     <div class="summary-row"><span>Estado</span><strong>@Model.Estado</strong></div>
-                    <div class="summary-row"><span>Cupos disponibles</span><strong>@Model.CuposDisponibles / @Model.CapacidadMaxima</strong></div>
-                    @if (Model.Reservable)
+                    @if (!pasada)
                     {
-                        <div class="booking-status">✓ Hay plazas disponibles</div>
+                        <div class="summary-row"><span>Cupos disponibles</span><strong>@Model.CuposDisponibles / @Model.CapacidadMaxima</strong></div>
+                    }
+                    @if (realizada)
+                    {
+                        <div class="booking-status">✓ Esta excursión ya fue realizada. Puedes conocer su recorrido, pero no está abierta a reservas.</div>
+                    }
+                    else if (Model.Reservable && !pasada)
+                    {
+                        <div class="booking-status">✓ @Model.CuposDisponibles @(Model.CuposDisponibles == 1 ? "plaza disponible" : "plazas disponibles") de @Model.CapacidadMaxima. Puedes reservar hasta @Model.CuposDisponibles @(Model.CuposDisponibles == 1 ? "persona" : "personas").</div>
                     }
                     else
                     {
-                        <div class="booking-status booking-unavailable">Este tour no está disponible para reservar.</div>
+                        <div class="booking-status booking-unavailable">@(pasada ? "Esta excursión ya terminó. No está disponible para reservar." : "Este tour no está disponible para reservar.")</div>
                     }
-                    @if (Model.Reservable && Model.Fecha.Date.Add(Model.Hora) > TourSmart.Web.Services.HorarioAgencia.Ahora)
+                    @if (!pasada && Model.Reservable && Model.Fecha.Date.Add(Model.Hora) > TourSmart.Web.Services.HorarioAgencia.Ahora)
                     {
                         @if (User.IsInRole("Cliente"))
                         {
@@ -79,7 +91,10 @@
                             <p class="booking-note"><a asp-controller="MiCuentaWeb" asp-action="Registro">Crea tu cuenta de viajero</a> si todavía no tienes una.</p>
                         }
                     }
-                    <p class="booking-note">Para confirmar, la agencia debe verificar un adelanto mínimo del <strong>@Model.PorcentajeAdelanto%</strong> del total. El plazo inicial para registrar el adelanto es de <strong>@Model.HorasLimiteAdelanto horas</strong> después de solicitar la reserva. Si vence sin ningún pago, las plazas se liberan. No se realiza ningún cobro en línea.</p>
+                    @if (!pasada)
+                    {
+                        <p class="booking-note">Para confirmar, la agencia debe verificar un adelanto mínimo del <strong>@Model.PorcentajeAdelanto%</strong> del total. El plazo inicial para registrar el adelanto es de <strong>@Model.HorasLimiteAdelanto horas</strong> después de solicitar la reserva. Si vence sin ningún pago, las plazas se liberan. No se realiza ningún cobro en línea.</p>
+                    }
                     <a asp-controller="Tours" asp-action="Index" class="btn btn-accent w-100">Explorar más experiencias ↗</a>
                 </aside>
             </div>
