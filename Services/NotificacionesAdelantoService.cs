@@ -41,9 +41,9 @@ public sealed class NotificacionesAdelantoService(
 
             if (info is null || string.IsNullOrWhiteSpace(info.Correo)) return;
             var aprobado = info.Estado == "Aprobado";
-            var titulo = aprobado ? "Adelanto verificado" : "Comprobante no aprobado";
+            var titulo = aprobado ? "Pago verificado" : "Comprobante no aprobado";
             var mensaje = aprobado
-                ? "Verificamos la transferencia y registramos el importe como abono recibido. La confirmación de tu reserva es un paso separado; consulta su estado en TourSmart RD."
+                ? "Verificamos la transferencia y registramos el importe como abono recibido. Consulta el saldo y el estado de tu reserva en TourSmart RD."
                 : "No pudimos validar la transferencia reportada. Revisa el motivo y contacta a la agencia si necesitas ayuda.";
             var motivo = aprobado ? null : info.MotivoRevision;
             var importe = info.MontoReportado.ToString("N2", CultureInfo.GetCultureInfo("es-DO"));
