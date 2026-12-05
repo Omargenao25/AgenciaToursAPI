@@ -9,14 +9,12 @@
     var confirmado = Model.EstadoReserva == "Confirmada";
     var cancelado = Model.EstadoReserva == "Cancelada";
     var adeudoCubierto = Model.FaltanteAdelanto <= 0;
-    var fechaReferenciaUtc = Model.VencePendienteUtc?.ToString("dd/MM/yyyy HH:mm") ?? "No disponible";
     var importeMinimo = Math.Min(Model.Saldo, Model.FaltanteAdelanto);
-    var saldoCubierto = Model.Saldo <= 0;
 }
 <section class="inner-hero dashboard-hero"><div class="container">
     <a asp-controller="MiCuentaWeb" asp-action="MisReservas" class="back-link">← Mis reservas</a>
     <span class="eyebrow">MI ÁREA · TOURSMART RD</span>
-    <h1>Pagos de <em>tu reserva.</em></h1>
+    <h1>Gestiona <em>tu pago.</em></h1>
     <p>Reserva #@Model.ReservaId · @Model.Tour</p>
 </div></section>
 <section class="section-space"><div class="container">
@@ -24,19 +22,19 @@
     @if (TempData["Error"] is string error) { <div class="alert alert-warning" role="alert">@error</div> }
     <section class="ts-client-payment-journey mb-4" aria-label="Seguimiento de la reserva">
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
-            <div><span class="eyebrow">ESTADO DEL VIAJE</span><h2 class="h3 mt-2 mb-0">Tu reserva, <em>paso a paso.</em></h2></div>
+            <div><span class="eyebrow">TU RESERVA</span><h2 class="h3 mt-2 mb-0">Estado del <em>pago.</em></h2></div>
             <span class="reservation-status @(confirmado ? "is-confirmed" : cancelado ? "is-cancelled" : "is-pending")">@Model.EstadoReserva</span>
         </div>
         @if (cancelado)
         {
-            <p class="ts-client-payment-message is-muted mb-0"><strong>Reserva cancelada.</strong> Conservamos el historial de tus comprobantes. Si necesitas ayuda con una devolución, contacta a la agencia.</p>
+            <p class="ts-client-payment-message is-muted mb-0"><strong>Reserva cancelada.</strong> Los comprobantes se conservan en tu historial.</p>
         }
         else
         {
             <ol class="ts-client-payment-steps">
-                <li class="is-done"><span class="ts-client-step-number">1</span><div><strong>Solicitud recibida</strong><small>Tu reserva está registrada en TourSmart RD.</small></div></li>
-                <li class="@(adeudoCubierto ? "is-done" : "is-current")"><span class="ts-client-step-number">2</span><div><strong>Adelanto por verificar</strong><small>@(adeudoCubierto ? "El mínimo se cubrió con pagos registrados, netos de devoluciones." : enRevision ? "Tu comprobante está esperando revisión humana." : "Consulta las instrucciones de la agencia y reporta tu comprobante.")</small></div></li>
-                <li class="@(confirmado ? "is-done" : "")"><span class="ts-client-step-number">3</span><div><strong>Confirmación de la agencia</strong><small>@(confirmado ? "La reserva ha sido confirmada." : "La agencia revisa el adelanto antes de confirmar tu viaje.")</small></div></li>
+                <li class="is-done"><span class="ts-client-step-number">1</span><div><strong>Reserva creada</strong></div></li>
+                <li class="@(adeudoCubierto ? "is-done" : "is-current")"><span class="ts-client-step-number">2</span><div><strong>@(adeudoCubierto ? "Adelanto cubierto" : enRevision ? "Comprobante en revisión" : "Pago pendiente")</strong></div></li>
+                <li class="@(confirmado ? "is-done" : "")"><span class="ts-client-step-number">3</span><div><strong>@(confirmado ? "Reserva confirmada" : "Confirmación pendiente")</strong></div></li>
             </ol>
         }
     </section>
@@ -45,13 +43,13 @@
         <div class="col-md-4"><div class="metric-card"><span>Adelanto mínimo (@Model.PorcentajeAdelanto%)</span><strong>RD$ @Model.AdelantoMinimo.ToString("N2")</strong></div></div>
         <div class="col-md-4"><div class="metric-card metric-card-accent"><span>Saldo pendiente total</span><strong>RD$ @Model.Saldo.ToString("N2")</strong></div></div>
     </div>
-    <div class="alert alert-info ts-client-payment-note"><strong>Importante:</strong> reportar una transferencia no equivale a pagar ni a confirmar la reserva. El personal debe verificar el dinero recibido. Si envías un comprobante antes del vencimiento, la agencia dispone de hasta 2 horas adicionales para revisarlo. Esto no equivale a un pago aprobado.</div>
+    <p class="ts-payment-brief-note"><span aria-hidden="true">ⓘ</span> Los pagos se acreditan únicamente después de la verificación bancaria de la agencia.</p>
     @if (Model.VencePendienteUtc is DateTime fechaLimite && pendiente)
     {
         <div class="alert @(vencido ? "alert-warning" : "alert-secondary")">
-            Fecha límite del adelanto: <strong>@fechaLimite.ToString("dd/MM/yyyy HH:mm") UTC</strong>.
-            @if (margenRevision) { <span> Tu comprobante está en revisión; se protege temporalmente tu solicitud hasta @fechaLimite.AddHours(2).ToString("dd/MM/yyyy HH:mm") UTC, siempre que no se haya confirmado o cancelado antes.</span> }
-            @if (vencido && !margenRevision) { <span> El plazo venció. Contacta a la agencia antes de realizar cualquier transferencia.</span> }
+            Vencimiento del adelanto: <strong>@fechaLimite.ToString("dd/MM/yyyy HH:mm") UTC</strong>.
+            @if (margenRevision) { <span> Comprobante en revisión hasta @fechaLimite.AddHours(2).ToString("dd/MM/yyyy HH:mm") UTC.</span> }
+            @if (vencido && !margenRevision) { <span> Plazo vencido: contacta a la agencia antes de transferir.</span> }
         </div>
     }
     <div class="row g-4 align-items-start">
@@ -59,25 +57,24 @@
             <div class="tour-admin-form ts-client-payment-form">
                 <span class="eyebrow">PAGO POR TRANSFERENCIA</span>
                 <h2 class="h3 mt-2">Elige cuánto <em>pagar.</em></h2>
-                <p class="text-secondary">Puedes cubrir el adelanto mínimo o pagar el 100 % de tu reserva de una vez. El pago solo se registra después de que la agencia compruebe la transferencia.</p>
-                <p class="text-secondary">Solo transfiere a una cuenta verificada directamente con la agencia. No utilices números bancarios recibidos por mensajes desconocidos.</p>
+                <p class="text-secondary ts-payment-lead">Adelanto mínimo, saldo completo o importe personalizado.</p>
                 @if (ViewBag.InstruccionesTransferencia is string instrucciones && !string.IsNullOrWhiteSpace(instrucciones))
                 {
                     <div class="alert alert-secondary" style="white-space:pre-wrap">@instrucciones</div>
                 }
                 else
                 {
-                    <div class="alert alert-warning">La agencia todavía no ha publicado las instrucciones bancarias. Solicítalas a la agencia antes de transferir. No realices pagos a cuentas desconocidas.</div>
+                    <div class="alert alert-warning">No hay instrucciones bancarias disponibles. Contacta a la agencia antes de transferir.</div>
                 }
                 @if (!pendiente || vencido || Model.Saldo <= 0 || enRevision)
                 {
                     <div class="alert alert-secondary">
                         @if (enRevision)
-                        { <span>Ya tienes un comprobante pendiente de revisión. Consulta su estado más abajo.</span> }
+                        { <span>Comprobante en revisión. Consulta su estado en el historial.</span> }
                         else if (!pendiente)
-                        { <span>La reserva está @Model.EstadoReserva.ToLowerInvariant(). El envío de comprobantes por esta pantalla solo está habilitado para reservas pendientes. Si tienes saldo por pagar, contacta a la agencia para coordinarlo.</span> }
+                        { <span>Reserva @Model.EstadoReserva.ToLowerInvariant(). Para pagar otro saldo, contacta a la agencia.</span> }
                         else if (vencido)
-                        { <span>No puedes reportar un adelanto fuera del plazo. Contacta a la agencia.</span> }
+                        { <span>Plazo vencido. Contacta a la agencia.</span> }
                         else
                         { <span>La reserva ya no tiene saldo pendiente.</span> }
                     </div>
@@ -95,19 +92,19 @@
                                 <label class="ts-flex-pay-choice">
                                     <input type="radio" name="tipoImporte" value="minimo" checked
                                            data-importe="@importeMinimo.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)" />
-                                    <span><strong>Completar adelanto mínimo (@Model.PorcentajeAdelanto%)</strong><small>Cubre lo necesario para solicitar la confirmación; el resto puede pagarse con la agencia.</small></span>
+                                    <span><strong>Adelanto mínimo (@Model.PorcentajeAdelanto%)</strong></span>
                                     <b>RD$ @importeMinimo.ToString("N2")</b>
                                 </label>
                             }
                             <label class="ts-flex-pay-choice">
                                 <input type="radio" name="tipoImporte" value="total" checked="@(importeMinimo <= 0)"
                                        data-importe="@Model.Saldo.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)" />
-                                <span><strong>Pagar todo el saldo (100 % restante)</strong><small>Cubre el saldo completo de una vez, sujeto a validación de la agencia.</small></span>
+                                <span><strong>Pagar todo el saldo</strong></span>
                                 <b>RD$ @Model.Saldo.ToString("N2")</b>
                             </label>
                             <label class="ts-flex-pay-choice">
                                 <input type="radio" name="tipoImporte" value="otro" />
-                                <span><strong>Otro importe</strong><small>También puedes informar una transferencia por un monto distinto, sin exceder el saldo.</small></span>
+                                <span><strong>Otro importe</strong></span>
                             </label>
                         </fieldset>
                         <div class="mb-3">
@@ -117,7 +114,7 @@
                                    step="0.01" class="form-control" required
                                    data-importe-minimo="@importeMinimo.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)"
                                    data-saldo="@Model.Saldo.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)" />
-                            <small id="ayudaMontoTransferencia" class="text-secondary d-block mt-2" aria-live="polite">Selecciona una opción. El importe debe coincidir con el dinero que realmente transferiste.</small>
+                            <small id="ayudaMontoTransferencia" class="text-secondary d-block mt-2" aria-live="polite">Indica el importe exacto de tu transferencia.</small>
                         </div>
                         <div class="mb-3">
                             <label asp-for="Referencia" class="form-label">Referencia bancaria</label>
@@ -129,7 +126,7 @@
                             <input asp-for="Archivo" class="form-control" type="file" required
                                    accept="application/pdf,image/jpeg,image/png,image/webp"/>
                             <small class="text-secondary">PDF, JPG, PNG o WebP · máximo 2 MB</small>
-                            <div id="detalleArchivoCliente" class="ts-client-file-feedback" role="status" aria-live="polite">Selecciona el comprobante que deseas enviar para revisión.</div>
+                            <div id="detalleArchivoCliente" class="ts-client-file-feedback" role="status" aria-live="polite"></div>
                         </div>
                         <button type="submit" class="btn btn-accent w-100">Enviar comprobante para revisión</button>
                     </form>
@@ -138,8 +135,7 @@
         </div>
         <div class="col-lg-7">
             <div class="dashboard-table p-4 ts-client-payment-history">
-                <h2 class="h4">Historial de comprobantes</h2>
-                <p class="text-secondary small">Solo los pagos aprobados por la agencia se incluyen en el saldo recibido.</p>
+                <div class="ts-payment-history-heading"><h2 class="h4 mb-0">Historial de comprobantes</h2><span class="ts-payment-count">@Model.Comprobantes.Count</span></div>
                 <div class="table-responsive">
                     <table class="table align-middle">
                         <thead><tr><th>Fecha</th><th>Referencia</th><th>Importe</th><th>Estado</th></tr></thead>
@@ -158,12 +154,12 @@
                         }
                         @if (Model.Comprobantes.Count == 0)
                         {
-                            <tr><td colspan="4" class="text-secondary py-4">No has enviado comprobantes todavía.</td></tr>
+                            <tr><td colspan="4"><div class="ts-payment-empty"><span class="ts-payment-empty-icon" aria-hidden="true">▤</span><strong>Aún no hay comprobantes</strong><small>Los pagos reportados aparecerán aquí.</small></div></td></tr>
                         }
                         </tbody>
                     </table>
                 </div>
-                <p class="text-secondary small">Pagos verificados: RD$ @(Model.Pagado - Model.Devuelto).ToString("N2") · Saldo pendiente: RD$ @Model.Saldo.ToString("N2")</p>
+                <div class="ts-payment-summary"><div><span>Pagado y verificado</span><strong>RD$ @((Model.Pagado - Model.Devuelto).ToString("N2"))</strong></div><div><span>Saldo pendiente</span><strong>RD$ @Model.Saldo.ToString("N2")</strong></div></div>
             </div>
         </div>
     </div>
@@ -180,6 +176,19 @@
 .ts-flex-pay-choice small{font-size:.78rem;color:#667e84;line-height:1.45;margin-top:.3rem}
 .ts-flex-pay-choice b{font-size:.92rem;color:#0a746b}
 #Monto[readonly]{background:#edf7f4;color:#124a49;font-weight:700}
+.ts-payment-lead{font-size:.94rem;line-height:1.5;margin-bottom:1.25rem}
+.ts-payment-brief-note{font-size:.84rem;color:#567178;display:flex;align-items:center;gap:.6rem;margin-bottom:1.4rem}
+.ts-payment-history-heading{display:flex;align-items:center;gap:.6rem;margin-bottom:1.25rem}
+.ts-payment-count{font-size:.75rem;font-weight:700;border-radius:30px;background:#e7f4f0;color:#176b66;padding:.15rem .55rem}
+.ts-payment-empty{text-align:center;padding:2.8rem 1rem;display:flex;align-items:center;flex-direction:column;gap:.5rem;color:#193f45}
+.ts-payment-empty small{color:#7a8b8d}
+.ts-payment-empty-icon{font-size:2rem;color:#2b988e}
+.ts-payment-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem;margin-top:1.1rem;border-top:1px solid #e4ecea;padding-top:1.25rem}
+.ts-payment-summary>div{display:flex;flex-direction:column;gap:.35rem}
+.ts-payment-summary span{font-size:.78rem;color:#697f81}
+.ts-payment-summary strong{font-size:1.05rem;color:#123d46}
+@media(max-width:480px){.ts-payment-summary{grid-template-columns:1fr}.ts-flex-pay-choice{padding:.85rem}}
+
 </style>
 
 @section Scripts {
@@ -194,11 +203,11 @@
             if (!seleccion) return;
             if (seleccion.value === "otro") {
                 monto.readOnly = false;
-                mensajeImporte.textContent = "Introduce el importe que transferiste. No puede superar el saldo de tu reserva.";
+                mensajeImporte.textContent = "Indica el importe exacto de tu transferencia.";
             } else {
                 monto.value = seleccion.dataset.importe || "";
                 monto.readOnly = true;
-                mensajeImporte.textContent = "El importe se ajustó a tu elección. Comprueba que coincide con la transferencia efectuada.";
+                mensajeImporte.textContent = "Confirma que este importe coincide con tu transferencia.";
             }
         }
         opciones.forEach(opcion => opcion.addEventListener("change", actualizarImporte));
@@ -209,14 +218,14 @@
     if (!campo || !texto) return;
     campo.addEventListener("change", () => {
         const archivo = campo.files && campo.files[0];
-        if (!archivo) { campo.setCustomValidity(""); texto.textContent = "Selecciona el comprobante que deseas enviar para revisión."; return; }
+        if (!archivo) { campo.setCustomValidity(""); texto.textContent = ""; return; }
         const maxBytes = 2 * 1024 * 1024;
         if (archivo.size <= 0 || archivo.size > maxBytes) {
             texto.textContent = "El archivo debe tener un tamaño mayor que cero y máximo 2 MB.";
             campo.setCustomValidity("El archivo supera el límite de 2 MB o está vacío.");
         } else {
             campo.setCustomValidity("");
-            texto.textContent = "Archivo seleccionado: " + archivo.name + " (" + (archivo.size / 1024 / 1024).toFixed(2) + " MB). La agencia verificará el comprobante."; 
+            texto.textContent = "Seleccionado: " + archivo.name; 
         }
     });
 })();
