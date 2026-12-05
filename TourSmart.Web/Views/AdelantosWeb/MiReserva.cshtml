@@ -10,6 +10,7 @@
     var cancelado = Model.EstadoReserva == "Cancelada";
     var adeudoCubierto = Model.FaltanteAdelanto <= 0;
     var importeMinimo = Math.Min(Model.Saldo, Model.FaltanteAdelanto);
+    var puedeReportar = (confirmado || (pendiente && !vencido)) && Model.Saldo > 0 && !enRevision;
 }
 <section class="inner-hero dashboard-hero"><div class="container">
     <a asp-controller="MiCuentaWeb" asp-action="MisReservas" class="back-link">← Mis reservas</a>
@@ -44,6 +45,10 @@
         <div class="col-md-4"><div class="metric-card metric-card-accent"><span>Saldo pendiente total</span><strong>RD$ @Model.Saldo.ToString("N2")</strong></div></div>
     </div>
     <p class="ts-payment-brief-note"><span aria-hidden="true">ⓘ</span> Los pagos se acreditan únicamente después de la verificación bancaria de la agencia.</p>
+    @if (confirmado && Model.Saldo > 0)
+    {
+        <div class="alert alert-info">Tu reserva está confirmada. Puedes abonar el saldo restante cuando quieras, antes de la salida.</div>
+    }
     @if (Model.VencePendienteUtc is DateTime fechaLimite && pendiente)
     {
         <div class="alert @(vencido ? "alert-warning" : "alert-secondary")">
@@ -57,7 +62,7 @@
             <div class="tour-admin-form ts-client-payment-form">
                 <span class="eyebrow">PAGO POR TRANSFERENCIA</span>
                 <h2 class="h3 mt-2">Elige cuánto <em>pagar.</em></h2>
-                <p class="text-secondary ts-payment-lead">Adelanto mínimo, saldo completo o importe personalizado.</p>
+                <p class="text-secondary ts-payment-lead">@(confirmado ? "Completa el saldo o abona una parte." : "Adelanto mínimo, saldo completo u otro importe.")</p>
                 @if (ViewBag.InstruccionesTransferencia is string instrucciones && !string.IsNullOrWhiteSpace(instrucciones))
                 {
                     <div class="alert alert-secondary" style="white-space:pre-wrap">@instrucciones</div>
@@ -66,14 +71,16 @@
                 {
                     <div class="alert alert-warning">No hay instrucciones bancarias disponibles. Contacta a la agencia antes de transferir.</div>
                 }
-                @if (!pendiente || vencido || Model.Saldo <= 0 || enRevision)
+                @if (!puedeReportar)
                 {
                     <div class="alert alert-secondary">
                         @if (enRevision)
                         { <span>Comprobante en revisión. Consulta su estado en el historial.</span> }
-                        else if (!pendiente)
-                        { <span>Reserva @Model.EstadoReserva.ToLowerInvariant(). Para pagar otro saldo, contacta a la agencia.</span> }
-                        else if (vencido)
+                        else if (Model.Saldo <= 0)
+                        { <span>¡Tu reserva está completamente pagada!</span> }
+                        else if (cancelado)
+                        { <span>No se pueden reportar pagos de reservas canceladas.</span> }
+                        else if (vencido && pendiente)
                         { <span>Plazo vencido. Contacta a la agencia.</span> }
                         else
                         { <span>La reserva ya no tiene saldo pendiente.</span> }
@@ -87,7 +94,7 @@
                         <input type="hidden" asp-for="ReservaId"/>
                         <fieldset class="ts-flex-pay-options mb-3">
                             <legend class="form-label fw-bold mb-3">¿Cómo quieres pagar?</legend>
-                            @if (importeMinimo > 0)
+                            @if (pendiente && importeMinimo > 0)
                             {
                                 <label class="ts-flex-pay-choice">
                                     <input type="radio" name="tipoImporte" value="minimo" checked
@@ -97,9 +104,9 @@
                                 </label>
                             }
                             <label class="ts-flex-pay-choice">
-                                <input type="radio" name="tipoImporte" value="total" checked="@(importeMinimo <= 0)"
+                                <input type="radio" name="tipoImporte" value="total" checked="@(confirmado || importeMinimo <= 0)"
                                        data-importe="@Model.Saldo.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)" />
-                                <span><strong>Pagar todo el saldo</strong></span>
+                                <span><strong>@(confirmado ? "Completar saldo" : "Pagar todo el saldo")</strong></span>
                                 <b>RD$ @Model.Saldo.ToString("N2")</b>
                             </label>
                             <label class="ts-flex-pay-choice">
