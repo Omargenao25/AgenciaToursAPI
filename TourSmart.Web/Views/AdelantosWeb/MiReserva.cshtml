@@ -1,6 +1,6 @@
 @model TourSmart.Web.Models.AdelantoClienteViewModel
 @{
-    ViewData["Title"] = "Adelanto de reserva #" + Model.ReservaId;
+    ViewData["Title"] = "Pagos de reserva #" + Model.ReservaId;
     var pendiente = Model.EstadoReserva == "Pendiente";
     var vencido = Model.VencePendienteUtc.HasValue && Model.VencePendienteUtc.Value <= DateTime.UtcNow;
     var enRevision = Model.Comprobantes.Any(x => x.Estado == "Pendiente");
@@ -10,11 +10,13 @@
     var cancelado = Model.EstadoReserva == "Cancelada";
     var adeudoCubierto = Model.FaltanteAdelanto <= 0;
     var fechaReferenciaUtc = Model.VencePendienteUtc?.ToString("dd/MM/yyyy HH:mm") ?? "No disponible";
+    var importeMinimo = Math.Min(Model.Saldo, Model.FaltanteAdelanto);
+    var saldoCubierto = Model.Saldo <= 0;
 }
 <section class="inner-hero dashboard-hero"><div class="container">
     <a asp-controller="MiCuentaWeb" asp-action="MisReservas" class="back-link">← Mis reservas</a>
     <span class="eyebrow">MI ÁREA · TOURSMART RD</span>
-    <h1>Tu <em>adelanto.</em></h1>
+    <h1>Pagos de <em>tu reserva.</em></h1>
     <p>Reserva #@Model.ReservaId · @Model.Tour</p>
 </div></section>
 <section class="section-space"><div class="container">
@@ -41,7 +43,7 @@
     <div class="row g-3 mb-4">
         <div class="col-md-4"><div class="metric-card"><span>Total de la reserva</span><strong>RD$ @Model.Total.ToString("N2")</strong></div></div>
         <div class="col-md-4"><div class="metric-card"><span>Adelanto mínimo (@Model.PorcentajeAdelanto%)</span><strong>RD$ @Model.AdelantoMinimo.ToString("N2")</strong></div></div>
-        <div class="col-md-4"><div class="metric-card metric-card-accent"><span>Faltante para cubrir adelanto</span><strong>RD$ @Model.FaltanteAdelanto.ToString("N2")</strong></div></div>
+        <div class="col-md-4"><div class="metric-card metric-card-accent"><span>Saldo pendiente total</span><strong>RD$ @Model.Saldo.ToString("N2")</strong></div></div>
     </div>
     <div class="alert alert-info ts-client-payment-note"><strong>Importante:</strong> reportar una transferencia no equivale a pagar ni a confirmar la reserva. El personal debe verificar el dinero recibido. Si envías un comprobante antes del vencimiento, la agencia dispone de hasta 2 horas adicionales para revisarlo. Esto no equivale a un pago aprobado.</div>
     @if (Model.VencePendienteUtc is DateTime fechaLimite && pendiente)
@@ -56,7 +58,8 @@
         <div class="col-lg-5">
             <div class="tour-admin-form ts-client-payment-form">
                 <span class="eyebrow">PAGO POR TRANSFERENCIA</span>
-                <h2 class="h3 mt-2">Reportar <em>comprobante.</em></h2>
+                <h2 class="h3 mt-2">Elige cuánto <em>pagar.</em></h2>
+                <p class="text-secondary">Puedes cubrir el adelanto mínimo o pagar el 100 % de tu reserva de una vez. El pago solo se registra después de que la agencia compruebe la transferencia.</p>
                 <p class="text-secondary">Solo transfiere a una cuenta verificada directamente con la agencia. No utilices números bancarios recibidos por mensajes desconocidos.</p>
                 @if (ViewBag.InstruccionesTransferencia is string instrucciones && !string.IsNullOrWhiteSpace(instrucciones))
                 {
@@ -72,7 +75,7 @@
                         @if (enRevision)
                         { <span>Ya tienes un comprobante pendiente de revisión. Consulta su estado más abajo.</span> }
                         else if (!pendiente)
-                        { <span>La reserva está @Model.EstadoReserva.ToLowerInvariant(). No se aceptan nuevos adelantos para esta reserva.</span> }
+                        { <span>La reserva está @Model.EstadoReserva.ToLowerInvariant(). El envío de comprobantes por esta pantalla solo está habilitado para reservas pendientes. Si tienes saldo por pagar, contacta a la agencia para coordinarlo.</span> }
                         else if (vencido)
                         { <span>No puedes reportar un adelanto fuera del plazo. Contacta a la agencia.</span> }
                         else
@@ -85,11 +88,36 @@
                           asp-route-id="@Model.ReservaId" enctype="multipart/form-data">
                         @Html.AntiForgeryToken()
                         <input type="hidden" asp-for="ReservaId"/>
+                        <fieldset class="ts-flex-pay-options mb-3">
+                            <legend class="form-label fw-bold mb-3">¿Cómo quieres pagar?</legend>
+                            @if (importeMinimo > 0)
+                            {
+                                <label class="ts-flex-pay-choice">
+                                    <input type="radio" name="tipoImporte" value="minimo" checked
+                                           data-importe="@importeMinimo.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)" />
+                                    <span><strong>Completar adelanto mínimo (@Model.PorcentajeAdelanto%)</strong><small>Cubre lo necesario para solicitar la confirmación; el resto puede pagarse con la agencia.</small></span>
+                                    <b>RD$ @importeMinimo.ToString("N2")</b>
+                                </label>
+                            }
+                            <label class="ts-flex-pay-choice">
+                                <input type="radio" name="tipoImporte" value="total" checked="@(importeMinimo <= 0)"
+                                       data-importe="@Model.Saldo.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)" />
+                                <span><strong>Pagar todo el saldo (100 % restante)</strong><small>Cubre el saldo completo de una vez, sujeto a validación de la agencia.</small></span>
+                                <b>RD$ @Model.Saldo.ToString("N2")</b>
+                            </label>
+                            <label class="ts-flex-pay-choice">
+                                <input type="radio" name="tipoImporte" value="otro" />
+                                <span><strong>Otro importe</strong><small>También puedes informar una transferencia por un monto distinto, sin exceder el saldo.</small></span>
+                            </label>
+                        </fieldset>
                         <div class="mb-3">
-                            <label asp-for="Monto" class="form-label">Importe transferido (RD$)</label>
+                            <label asp-for="Monto" class="form-label fw-bold">Importe que transferiste (RD$)</label>
                             <input asp-for="Monto" type="number" min="0.01"
                                    max="@Model.Saldo.ToString(System.Globalization.CultureInfo.InvariantCulture)"
-                                   step="0.01" class="form-control" required/>
+                                   step="0.01" class="form-control" required
+                                   data-importe-minimo="@importeMinimo.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)"
+                                   data-saldo="@Model.Saldo.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)" />
+                            <small id="ayudaMontoTransferencia" class="text-secondary d-block mt-2" aria-live="polite">Selecciona una opción. El importe debe coincidir con el dinero que realmente transferiste.</small>
                         </div>
                         <div class="mb-3">
                             <label asp-for="Referencia" class="form-label">Referencia bancaria</label>
@@ -141,9 +169,41 @@
     </div>
 </div></section>
 
+<style>
+.ts-flex-pay-options{border:0;padding:0;min-width:0}
+.ts-flex-pay-choice{display:flex;align-items:center;gap:.7rem;border:1px solid #d7e7e4;border-radius:14px;padding:.95rem;margin-bottom:.65rem;background:#fff;cursor:pointer;flex-wrap:wrap}
+.ts-flex-pay-choice:has(input:checked){background:#effaf6;border-color:#128b7c;box-shadow:0 0 0 2px rgba(18,139,124,.1)}
+.ts-flex-pay-choice input{accent-color:#087c73;flex:0 0 auto}
+.ts-flex-pay-choice>span{flex:1 1 160px;min-width:0}
+.ts-flex-pay-choice strong,.ts-flex-pay-choice small{display:block}
+.ts-flex-pay-choice strong{font-size:.93rem;color:#123d46}
+.ts-flex-pay-choice small{font-size:.78rem;color:#667e84;line-height:1.45;margin-top:.3rem}
+.ts-flex-pay-choice b{font-size:.92rem;color:#0a746b}
+#Monto[readonly]{background:#edf7f4;color:#124a49;font-weight:700}
+</style>
+
 @section Scripts {
 <script>
 (() => {
+    const monto = document.getElementById("Monto");
+    const opciones = Array.from(document.querySelectorAll('input[name="tipoImporte"]'));
+    const mensajeImporte = document.getElementById("ayudaMontoTransferencia");
+    if (monto && opciones.length) {
+        function actualizarImporte() {
+            const seleccion = opciones.find(x => x.checked);
+            if (!seleccion) return;
+            if (seleccion.value === "otro") {
+                monto.readOnly = false;
+                mensajeImporte.textContent = "Introduce el importe que transferiste. No puede superar el saldo de tu reserva.";
+            } else {
+                monto.value = seleccion.dataset.importe || "";
+                monto.readOnly = true;
+                mensajeImporte.textContent = "El importe se ajustó a tu elección. Comprueba que coincide con la transferencia efectuada.";
+            }
+        }
+        opciones.forEach(opcion => opcion.addEventListener("change", actualizarImporte));
+        actualizarImporte();
+    }
     const campo = document.getElementById("Archivo");
     const texto = document.getElementById("detalleArchivoCliente");
     if (!campo || !texto) return;

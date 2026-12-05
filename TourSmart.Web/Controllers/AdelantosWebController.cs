@@ -61,14 +61,17 @@ public sealed class AdelantosWebController(IHttpClientFactory factory, IMemoryCa
             if (status == HttpStatusCode.NotFound) return NotFound();
             if (estado is null) throw new HttpRequestException("No fue posible leer la reserva.");
             var (_, items) = await LeerAsync<List<ComprobanteListaItem>>($"{Base}/mis-reservas/{id}", jwt, ct);
+            var pagoNeto = estado.Pagado - estado.Devuelto;
+            var saldo = Math.Max(0, estado.Total - pagoNeto);
+            var faltanteMinimo = Math.Max(0, Math.Ceiling(estado.Total * estado.PorcentajeAdelanto) / 100m - pagoNeto);
             var model = new AdelantoClienteViewModel
             {
                 ReservaId = id, Tour = estado.Tour, EstadoReserva = estado.EstadoReserva,
                 Total = estado.Total, Pagado = estado.Pagado, Devuelto = estado.Devuelto,
                 PorcentajeAdelanto = estado.PorcentajeAdelanto,
                 VencePendienteUtc = estado.VencePendienteUtc,
-                Monto = Math.Min(Math.Max(0, estado.Total - (estado.Pagado - estado.Devuelto)),
-                    Math.Max(0, Math.Ceiling(estado.Total * estado.PorcentajeAdelanto) / 100m - (estado.Pagado - estado.Devuelto))),
+                // El adelanto es un mínimo, nunca un máximo: permite elegir el 100 %.
+                Monto = faltanteMinimo > 0 ? Math.Min(saldo, faltanteMinimo) : saldo,
                 Comprobantes = items ?? new()
             };
             ViewBag.InstruccionesTransferencia = configuration["Pagos:InstruccionesTransferencia"];

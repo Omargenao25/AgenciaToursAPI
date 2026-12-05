@@ -10,6 +10,7 @@ on:
       - feature/toursmart-centro-ayuda-538
       - feature/toursmart-aventuras-realizadas-539
       - fix/destinos-duracion-solo-horas-540
+      - feature/toursmart-pago-flexible-542
   pull_request:
     branches:
       - master
