@@ -29,7 +29,11 @@
           <div class="row g-3">
             <div class="col-md-6">
               <label asp-for="CantidadPersonas" class="form-label">Número de viajeros</label>
-              <input asp-for="CantidadPersonas" class="form-control" type="number" min="1" max="100" />
+              <input asp-for="CantidadPersonas" class="form-control" type="number" min="1" max="@(Model.Tour is null ? 100 : Math.Min(100, Model.Tour.CuposDisponibles))" />
+              @if (Model.Tour is not null)
+              {
+                <div class="form-text">Quedan <strong>@Model.Tour.CuposDisponibles @(Model.Tour.CuposDisponibles == 1 ? "plaza" : "plazas")</strong> disponibles para este tour. Una reserva anterior puede haber ocupado las demás.</div>
+              }
               <span asp-validation-for="CantidadPersonas" class="text-danger small"></span>
             </div>
             <div class="col-md-6">
@@ -110,7 +114,8 @@
   const lista = document.getElementById("listaPasajeros");
   if (!cantidad || !lista) return;
   const actualizarNombres = () => {
-    const n = Math.min(100, Math.max(1, Number(cantidad.value) || 1));
+    const limite = Number(cantidad.max) || 100;
+    const n = Math.min(limite, Math.max(1, Number(cantidad.value) || 1));
     const valores = Array.from(lista.querySelectorAll('input[name^="Pasajeros["]')).map(x => x.value);
     const contador = document.getElementById("pasajerosContador");
     if (contador) contador.textContent = n + (n === 1 ? " viajero" : " viajeros");
@@ -144,7 +149,7 @@ const campoPersonas = document.getElementById("CantidadPersonas");
 const adelantoResumen = document.getElementById("adelantoResumen");
 if (campoPersonas && adelantoResumen) {
   const actualizarAdelanto = () => {
-    const personas = Math.max(1, Number(campoPersonas.value) || 1);
+    const personas = Math.min(Number(campoPersonas.max) || 100, Math.max(1, Number(campoPersonas.value) || 1));
     const precio = Number(adelantoResumen.dataset.precio);
     const porcentaje = Number(adelantoResumen.dataset.porcentaje);
     const centavos = Math.ceil((precio * personas * porcentaje) - 1e-8);
