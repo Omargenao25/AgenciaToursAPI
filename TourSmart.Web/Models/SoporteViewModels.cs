@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace TourSmart.Web.Models;
 
-public sealed class TicketSoporteItem
+public class TicketSoporteItem
 {
     public int Id { get; set; }
     public string Tipo { get; set; } = "";
