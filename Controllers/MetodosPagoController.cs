@@ -73,6 +73,7 @@ namespace AgenciaToursAPI.Controllers
         }
 
       
+        [Authorize(Roles = Roles.Administrador)]
         [HttpPost]
         public async Task<ActionResult<MetodoPago>> PostMetodoPago(
             MetodoPago metodoPago)
@@ -102,6 +103,7 @@ namespace AgenciaToursAPI.Controllers
         }
 
         
+        [Authorize(Roles = Roles.Administrador)]
         [HttpPut("{id}")]
         public async Task<IActionResult> PutMetodoPago(
             int id,
@@ -147,6 +149,7 @@ namespace AgenciaToursAPI.Controllers
         }
 
        
+        [Authorize(Roles = Roles.Administrador)]
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteMetodoPago(int id)
         {
