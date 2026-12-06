@@ -29,7 +29,10 @@
                     <td>
                         @if (!string.IsNullOrWhiteSpace(item.MotivoBloqueo))
                         {
-                            <div class="alert alert-warning py-2 px-2 small" role="status">@item.MotivoBloqueo</div>
+                            <div class="alert alert-warning py-2 px-2 small" role="status">@item.MotivoBloqueo
+                                @if (User.IsInRole("Administrador") && item.MotivoBloqueo.Contains("Transferencia bancaria", StringComparison.OrdinalIgnoreCase))
+                                { <a asp-controller="MetodosPagoAdmin" asp-action="Index" class="d-block mt-2">Configurar método de pago</a> }
+                            </div>
                             <button type="button" class="btn btn-sm btn-outline-secondary" disabled title="Resuelve primero el bloqueo">Aprobación bloqueada</button>
                         }
                         else
