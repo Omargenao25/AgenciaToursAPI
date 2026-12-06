@@ -10,7 +10,7 @@
     var cancelado = Model.EstadoReserva == "Cancelada";
     var adeudoCubierto = Model.FaltanteAdelanto <= 0;
     var importeMinimo = Math.Min(Model.Saldo, Model.FaltanteAdelanto);
-    var puedeReportar = (confirmado || (pendiente && !vencido)) && Model.Saldo > 0 && !enRevision;
+    var puedeReportar = Model.PuedeReportarPago;
 }
 <section class="inner-hero dashboard-hero"><div class="container">
     <a asp-controller="MiCuentaWeb" asp-action="MisReservas" class="back-link">← Mis reservas</a>
@@ -45,7 +45,7 @@
         <div class="col-md-4"><div class="metric-card metric-card-accent"><span>Saldo pendiente total</span><strong>RD$ @Model.Saldo.ToString("N2")</strong></div></div>
     </div>
     <p class="ts-payment-brief-note"><span aria-hidden="true">ⓘ</span> Los pagos se acreditan únicamente después de la verificación bancaria de la agencia.</p>
-    @if (confirmado && Model.Saldo > 0)
+    @if (confirmado && Model.Saldo > 0 && !Model.TourIniciado && !Model.CerradoOperativo)
     {
         <div class="alert alert-info">Tu reserva está confirmada. Puedes abonar el saldo restante cuando quieras, antes de la salida.</div>
     }
@@ -78,6 +78,8 @@
                         { <span>Comprobante en revisión. Consulta su estado en el historial.</span> }
                         else if (Model.Saldo <= 0)
                         { <span>¡Tu reserva está completamente pagada!</span> }
+                        else if (Model.CerradoOperativo || Model.TourIniciado)
+                        { <span>La excursión ya inició o se cerró. Contacta a la agencia para consultar tu saldo.</span> }
                         else if (cancelado)
                         { <span>No se pueden reportar pagos de reservas canceladas.</span> }
                         else if (vencido && pendiente)

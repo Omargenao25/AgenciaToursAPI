@@ -46,6 +46,9 @@ public sealed class AdelantosWebController(IHttpClientFactory factory, IMemoryCa
         public decimal Devuelto { get; set; }
         public int PorcentajeAdelanto { get; set; }
         public DateTime? VencePendienteUtc { get; set; }
+        public DateTime? FechaTour { get; set; }
+        public TimeSpan? HoraTour { get; set; }
+        public bool CerradoOperativo { get; set; }
     }
 
     [Authorize(Roles = "Cliente")]
@@ -70,6 +73,9 @@ public sealed class AdelantosWebController(IHttpClientFactory factory, IMemoryCa
                 Total = estado.Total, Pagado = estado.Pagado, Devuelto = estado.Devuelto,
                 PorcentajeAdelanto = estado.PorcentajeAdelanto,
                 VencePendienteUtc = estado.VencePendienteUtc,
+                TourIniciado = !estado.FechaTour.HasValue || !estado.HoraTour.HasValue ||
+                    estado.FechaTour.Value.Date.Add(estado.HoraTour.Value) <= TourSmart.Web.Services.HorarioAgencia.Ahora,
+                CerradoOperativo = estado.CerradoOperativo,
                 // El adelanto es un mínimo, nunca un máximo: permite elegir el 100 %.
                 Monto = faltanteMinimo > 0 ? Math.Min(saldo, faltanteMinimo) : saldo,
                 Comprobantes = items ?? new()
