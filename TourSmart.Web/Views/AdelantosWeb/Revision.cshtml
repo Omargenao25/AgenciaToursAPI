@@ -27,11 +27,19 @@
                     <td><strong>RD$ @item.SaldoReserva.ToString("N2")</strong><small class="d-block text-secondary">Total: RD$ @item.TotalReserva.ToString("N2")</small></td>
                     <td><a class="btn btn-sm btn-outline-secondary" asp-action="Descargar" asp-route-id="@item.Id">Descargar</a></td>
                     <td>
-                        <form method="post" asp-action="Aprobar" asp-route-id="@item.Id" class="mb-2"
-                              onsubmit="return confirm('¿Ya verificaste la transferencia REALMENTE en el banco? Se registrará como dinero recibido.')">
-                            @Html.AntiForgeryToken()
-                            <button type="submit" class="btn btn-sm btn-outline-success">Verificado en banco: aprobar</button>
-                        </form>
+                        @if (!string.IsNullOrWhiteSpace(item.MotivoBloqueo))
+                        {
+                            <div class="alert alert-warning py-2 px-2 small" role="status">@item.MotivoBloqueo</div>
+                            <button type="button" class="btn btn-sm btn-outline-secondary" disabled title="Resuelve primero el bloqueo">Aprobación bloqueada</button>
+                        }
+                        else
+                        {
+                            <form method="post" asp-action="Aprobar" asp-route-id="@item.Id" class="mb-2"
+                                  onsubmit="return confirm('¿Ya verificaste la transferencia REALMENTE en el banco? Se registrará como dinero recibido.')">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-sm btn-outline-success">Verificado en banco: aprobar</button>
+                            </form>
+                        }
                         <form method="post" asp-action="Rechazar" asp-route-id="@item.Id">
                             @Html.AntiForgeryToken()
                             <input type="hidden" name="Id" value="@item.Id"/>

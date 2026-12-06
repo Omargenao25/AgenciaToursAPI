@@ -10,6 +10,7 @@ public sealed class ComprobanteListaItem
     public string Cliente { get; set; } = "";
     public string Tour { get; set; } = "";
     public string EstadoReserva { get; set; } = "";
+    public string? MotivoBloqueo { get; set; }
     public decimal TotalReserva { get; set; }
     public decimal PagadoVerificado { get; set; }
     public decimal Devuelto { get; set; }

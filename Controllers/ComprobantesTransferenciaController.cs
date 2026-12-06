@@ -153,12 +153,44 @@ public sealed class ComprobantesTransferenciaController(ApplicationDbContext db,
                 Tour = x.Reserva.Tour != null ? x.Reserva.Tour.Nombre : "",
                 EstadoReserva = x.Reserva.Estado,
                 TotalReserva = x.Reserva.Total,
+                VencePendienteUtc = x.Reserva.VencePendienteUtc,
+                FechaTour = x.Reserva.Tour != null ? (DateTime?)x.Reserva.Tour.Fecha : null,
+                HoraTour = x.Reserva.Tour != null ? (TimeSpan?)x.Reserva.Tour.Hora : null,
+                CerradoOperativo = db.CierresOperativosTour.Any(c => c.TourId == x.Reserva.TourId),
+                TotalPagosRegistrados = db.PagosReserva.Count(p => p.ReservaId == x.ReservaId),
                 PagadoVerificado = db.PagosReserva.Where(p => p.ReservaId == x.ReservaId)
                     .Sum(p => (decimal?)p.Monto) ?? 0m,
                 Devuelto = db.ReembolsosReserva.Where(r => r.ReservaId == x.ReservaId)
                     .Sum(r => (decimal?)r.Monto) ?? 0m
             }).Take(100).ToListAsync(ct);
-        return Ok(registros);
+        var hayTransferencias = await db.MetodosPago.AsNoTracking()
+            .AnyAsync(m => EF.Functions.Like(m.Nombre, "%transfer%"), ct);
+        var ahoraUtc = DateTime.UtcNow;
+        var ahoraAgencia = HorarioAgencia.Ahora;
+        var resultado = registros.Select(x => new {
+            x.Id, x.ReservaId, x.MontoReportado, x.Referencia, x.CreadoUtc,
+            x.Cliente, x.Tour, x.EstadoReserva, x.TotalReserva,
+            x.PagadoVerificado, x.Devuelto,
+            MotivoBloqueo = x.EstadoReserva == EstadosReserva.Cancelada
+                ? "Reserva cancelada: no se puede aprobar el pago."
+                : x.CerradoOperativo
+                ? "La excursión tiene cierre operativo."
+                : !x.FechaTour.HasValue || !x.HoraTour.HasValue
+                ? "Falta la fecha u hora de salida del tour."
+                : ahoraAgencia >= x.FechaTour.Value.Date.Add(x.HoraTour.Value)
+                ? "El tour ya comenzó; no se admiten nuevos pagos."
+                : x.EstadoReserva == EstadosReserva.Pendiente &&
+                  x.VencePendienteUtc.HasValue &&
+                  ahoraUtc >= x.VencePendienteUtc.Value.AddHours(2) &&
+                  x.TotalPagosRegistrados == 0
+                ? "Venció el margen de revisión del adelanto (2 horas)."
+                : x.MontoReportado > ReglasReserva.Saldo(x.TotalReserva, x.PagadoVerificado, x.Devuelto)
+                ? "El importe reportado supera el saldo pendiente."
+                : !hayTransferencias
+                ? "Falta configurar el método de pago Transferencia bancaria en administración."
+                : null
+        }).ToList();
+        return Ok(resultado);
     }
 
     [Authorize(Roles = Roles.Personal)]
