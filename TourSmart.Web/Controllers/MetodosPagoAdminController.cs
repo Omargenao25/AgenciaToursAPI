@@ -20,7 +20,7 @@ public sealed class MetodosPagoAdminController(IHttpClientFactory factory, IMemo
             ? valor as string : null;
     }
 
-    private static HttpRequestMessage Request(HttpMethod metodo, string ruta, string jwt)
+    private static HttpRequestMessage CrearPeticion(HttpMethod metodo, string ruta, string jwt)
     {
         var request = new HttpRequestMessage(metodo, ruta);
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", jwt);
@@ -34,7 +34,7 @@ public sealed class MetodosPagoAdminController(IHttpClientFactory factory, IMemo
         if (string.IsNullOrWhiteSpace(jwt)) return RedirectToAction("Acceder", "Cuenta");
         try
         {
-            using var req = Request(HttpMethod.Get, "api/MetodosPago", jwt);
+            using var req = CrearPeticion(HttpMethod.Get, "api/MetodosPago", jwt);
             using var resp = await factory.CreateClient("TourSmart.Comprobantes").SendAsync(req, ct);
             if (resp.StatusCode is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden)
                 return Forbid();
@@ -62,7 +62,7 @@ public sealed class MetodosPagoAdminController(IHttpClientFactory factory, IMemo
         if (string.IsNullOrWhiteSpace(jwt)) return RedirectToAction("Acceder", "Cuenta");
         try
         {
-            using var req = Request(HttpMethod.Post, "api/MetodosPago/asegurar-transferencia", jwt);
+            using var req = CrearPeticion(HttpMethod.Post, "api/MetodosPago/asegurar-transferencia", jwt);
             using var resp = await factory.CreateClient("TourSmart.Comprobantes").SendAsync(req, ct);
             if (resp.StatusCode is HttpStatusCode.OK or HttpStatusCode.Created)
                 TempData["Exito"] = resp.StatusCode == HttpStatusCode.Created
