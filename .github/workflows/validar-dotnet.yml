@@ -17,6 +17,7 @@ on:
       - fix/toursmart-conciliacion-pagos-admin-546
       - fix/toursmart-diagnostico-aprobacion-547
       - feature/toursmart-metodos-pago-admin-548
+      - deploy/toursmart-render-docker-549
   pull_request:
     branches:
       - master
@@ -32,7 +33,7 @@ jobs:
   build:
     name: Compilación Release (.NET 10)
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - name: Preparar .NET 10
@@ -64,3 +65,8 @@ jobs:
           test -f out/web/wwwroot/css/toursmart-premium-530.css
           test -f out/web/wwwroot/js/toursmart-premium-530.js
           echo "Publicacion API y Web generada correctamente (sin despliegue)."
+
+      - name: Construir imagen Docker de API para Render
+        run: docker build --file Dockerfile.api --tag toursmart-api:ci .
+      - name: Construir imagen Docker de Web para Render
+        run: docker build --file Dockerfile.web --tag toursmart-web:ci .
