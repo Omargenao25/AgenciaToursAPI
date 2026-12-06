@@ -211,6 +211,9 @@ public sealed class MiCuentaController(
                 EstadoReserva = r.Estado,
                 r.VencePendienteUtc,
                 Tour = r.Tour != null ? r.Tour.Nombre : "",
+                FechaTour = r.Tour != null ? (DateTime?)r.Tour.Fecha : null,
+                HoraTour = r.Tour != null ? (TimeSpan?)r.Tour.Hora : null,
+                CerradoOperativo = db.CierresOperativosTour.Any(c => c.TourId == r.TourId),
                 PorcentajeAdelanto = r.Tour != null ? r.Tour.PorcentajeAdelanto : 30,
                 Pagado = db.PagosReserva.Where(p => p.ReservaId == r.Id)
                     .Sum(p => (decimal?)p.Monto) ?? 0m,
