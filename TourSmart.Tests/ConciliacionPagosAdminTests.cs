@@ -32,7 +32,7 @@ public sealed class ConciliacionPagosAdminTests
     {
         var resumen = new EstadoPagosReservaDto
         {
-            EstadoReserva = "Confirmada", Total = 10000m, Pagado = 3000m,
+            EstadoReserva = "Confirmada", Total = 10000m, Pagado = 3000m, Saldo = 7000m,
             Comprobantes = new()
             {
                 new ComprobantePagoAdminDto
@@ -70,7 +70,8 @@ public sealed class ConciliacionPagosAdminTests
     {
         var estado = new EstadoPagosReserva
         {
-            EstadoReserva = reserva, Total = 10000m, Pagado = pagado
+            EstadoReserva = reserva, Total = 10000m, Pagado = pagado,
+            Saldo = 10000m - pagado // La Web deserializa el saldo calculado por la API.
         };
         Assert.Equal(puede, estado.PuedeRegistrarManual);
     }
