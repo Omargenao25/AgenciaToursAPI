@@ -32,7 +32,7 @@ public sealed class ConciliacionPagosAdminTests
     {
         var resumen = new EstadoPagosReservaDto
         {
-            EstadoReserva = "Confirmada", Total = 10000m, Pagado = 3000m, Saldo = 7000m,
+            EstadoReserva = "Confirmada", Total = 10000m, Pagado = 3000m,
             Comprobantes = new()
             {
                 new ComprobantePagoAdminDto
@@ -51,7 +51,7 @@ public sealed class ConciliacionPagosAdminTests
     {
         var estado = new EstadoPagosReserva
         {
-            EstadoReserva = "Confirmada", Total = 10000m, Pagado = 3000m,
+            EstadoReserva = "Confirmada", Total = 10000m, Pagado = 3000m, Saldo = 7000m,
             Comprobantes = new()
             {
                 new ComprobantePagoAdminItem { Estado = "Pendiente", MontoReportado = 7000m }
