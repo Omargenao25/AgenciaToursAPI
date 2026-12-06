@@ -1,0 +1,62 @@
+@model TourSmart.Web.Models.MetodosPagoAdminViewModel
+@{
+    ViewData["Title"] = "Métodos de pago";
+}
+<section class="inner-hero dashboard-hero"><div class="container">
+    <a asp-controller="Panel" asp-action="Index" class="back-link">← Volver al panel</a>
+    <span class="eyebrow">ADMINISTRACIÓN · TOURSMART RD</span>
+    <h1>Métodos de <em>pago.</em></h1>
+    <p>Configura cómo se registran los cobros de tu agencia.</p>
+</div></section>
+<section class="section-space"><div class="container">
+    @if (TempData["Exito"] is string exito) { <div class="alert alert-success" role="status">@exito</div> }
+    @if (TempData["Error"] is string error) { <div class="alert alert-warning" role="alert">@error</div> }
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="dashboard-table p-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                    <h2 class="h4 mb-0">Transferencia bancaria</h2>
+                    @if (Model.TransferenciaConfigurada)
+                    { <span class="reservation-status is-confirmed">Configurada</span> }
+                    else
+                    { <span class="reservation-status is-pending">Pendiente</span> }
+                </div>
+                @if (Model.TransferenciaConfigurada)
+                {
+                    <p class="text-secondary">El sistema puede registrar comprobantes aprobados como pagos por transferencia.</p>
+                    <a class="btn btn-accent" asp-controller="AdelantosWeb" asp-action="Revision">Revisar comprobantes</a>
+                }
+                else
+                {
+                    <p class="text-secondary">Falta el método necesario para registrar transferencias verificadas.</p>
+                    <form method="post" asp-controller="MetodosPagoAdmin" asp-action="HabilitarTransferencia">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn btn-accent">Habilitar transferencia bancaria</button>
+                    </form>
+                }
+                <p class="small text-secondary mt-3 mb-0">Activar el método no aprueba comprobantes ni modifica saldos. Cada transferencia sigue requiriendo verificación bancaria.</p>
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="dashboard-table p-4">
+                <h2 class="h4 mb-3">Métodos registrados</h2>
+                @if (Model.Metodos.Count == 0)
+                {
+                    <p class="text-secondary mb-0">No hay métodos registrados.</p>
+                }
+                else
+                {
+                    <ul class="list-group list-group-flush">
+                        @foreach (var metodo in Model.Metodos.OrderBy(x => x.Nombre))
+                        {
+                            <li class="list-group-item d-flex justify-content-between gap-2">
+                                <span>@metodo.Nombre</span><small class="text-secondary">#@metodo.Id</small>
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+        </div>
+    </div>
+</div></section>

@@ -16,6 +16,7 @@ on:
       - fix/toursmart-bloqueo-pagos-tour-545
       - fix/toursmart-conciliacion-pagos-admin-546
       - fix/toursmart-diagnostico-aprobacion-547
+      - feature/toursmart-metodos-pago-admin-548
   pull_request:
     branches:
       - master

@@ -20,6 +20,32 @@ namespace AgenciaToursAPI.Controllers
         }
 
      
+        // Configuración explícita y segura: crear solo si no existe ya un método
+        // compatible con la aprobación de comprobantes. No aprueba ningún pago.
+        [Authorize(Roles = Roles.Administrador)]
+        [HttpPost("asegurar-transferencia")]
+        public async Task<IActionResult> AsegurarTransferencia(CancellationToken ct)
+        {
+            await using var tx = await _context.Database.BeginTransactionAsync(
+                System.Data.IsolationLevel.Serializable, ct);
+            var existente = await _context.MetodosPago
+                .Where(m => EF.Functions.Like(m.Nombre, "%transfer%"))
+                .OrderBy(m => m.Id)
+                .FirstOrDefaultAsync(ct);
+            if (existente is not null)
+            {
+                await tx.CommitAsync(ct);
+                return Ok(new { existente.Id, existente.Nombre, Creado = false });
+            }
+
+            var metodo = new MetodoPago { Nombre = "Transferencia bancaria" };
+            _context.MetodosPago.Add(metodo);
+            await _context.SaveChangesAsync(ct);
+            await tx.CommitAsync(ct);
+            return StatusCode(StatusCodes.Status201Created,
+                new { metodo.Id, metodo.Nombre, Creado = true });
+        }
+
         [HttpGet]
         public async Task<ActionResult<IEnumerable<MetodoPago>>> GetMetodosPago()
         {
@@ -47,6 +73,7 @@ namespace AgenciaToursAPI.Controllers
         }
 
       
+        [Authorize(Roles = Roles.Administrador)]
         [HttpPost]
         public async Task<ActionResult<MetodoPago>> PostMetodoPago(
             MetodoPago metodoPago)
@@ -76,6 +103,7 @@ namespace AgenciaToursAPI.Controllers
         }
 
         
+        [Authorize(Roles = Roles.Administrador)]
         [HttpPut("{id}")]
         public async Task<IActionResult> PutMetodoPago(
             int id,
@@ -121,6 +149,7 @@ namespace AgenciaToursAPI.Controllers
         }
 
        
+        [Authorize(Roles = Roles.Administrador)]
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteMetodoPago(int id)
         {
