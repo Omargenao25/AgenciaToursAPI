@@ -121,10 +121,20 @@
                         }
                     </select>
                     <div class="row g-3">
-                        <div class="col-sm-6"><label asp-for="Destino.DuracionDias" class="form-label">Días</label><input asp-for="Destino.DuracionDias" class="form-control" type="number" min="0" max="365" required /></div>
-                        <div class="col-sm-6"><label asp-for="Destino.DuracionHoras" class="form-label">Horas</label><input asp-for="Destino.DuracionHoras" class="form-control" type="number" min="0" max="23" required /></div>
+                        <div class="col-sm-6">
+                            <label asp-for="Destino.DuracionDias" class="form-label">Días (opcional)</label>
+                            <input asp-for="Destino.DuracionDias" class="form-control" type="number" min="0" max="365" step="1" placeholder="0" />
+                            <small class="text-secondary">Déjalo en 0 si la excursión dura solo horas.</small>
+                            <span asp-validation-for="Destino.DuracionDias" class="text-danger small"></span>
+                        </div>
+                        <div class="col-sm-6">
+                            <label asp-for="Destino.DuracionHoras" class="form-label">Horas</label>
+                            <input asp-for="Destino.DuracionHoras" class="form-control" type="number" min="0" max="23" step="1" required />
+                            <small class="text-secondary">Puedes indicar de 1 a 23 horas sin añadir días.</small>
+                            <span asp-validation-for="Destino.DuracionHoras" class="text-danger small"></span>
+                        </div>
                     </div>
-                    <p class="geo-help mt-3">Indica al menos 1 hora o 1 día.</p>
+                    <p class="geo-help mt-3" id="ayudaDuracionDestino">Por ejemplo: <strong>0 días y 4 horas</strong>. La duración total debe ser mayor que cero.</p>
                     <div class="geo-form-actions">
                         @if (Model.Paises.Count == 0)
                         {
@@ -152,7 +162,7 @@
                         {
                             <tr data-search="@destino.Nombre" data-pais="@destino.PaisId">
                                 <td><strong>@destino.Nombre</strong><small class="geo-row-sub">@(nombresPaises.TryGetValue(destino.PaisId, out var nombrePais) ? nombrePais : "País desconocido")</small></td>
-                                <td><span class="geo-duration">@destino.DuracionDias d · @destino.DuracionHoras h</span></td>
+                                <td><span class="geo-duration">@(destino.DuracionDias == 0 ? $"{destino.DuracionHoras} h" : destino.DuracionHoras == 0 ? $"{destino.DuracionDias} d" : $"{destino.DuracionDias} d · {destino.DuracionHoras} h")</span></td>
                                 <td>
                                     <div class="geo-actions">
                                         <a class="btn btn-sm btn-outline-success" asp-action="Index" asp-route-destinoId="@destino.Id" asp-fragment="form-destino">Editar</a>
@@ -199,6 +209,25 @@
     }
     setup("tablaPaises", "filtrarPaises", "sinPaises");
     setup("tablaDestinos", "filtrarDestinos", "sinDestinos", "filtrarPais");
+    // Días opcionales: evitar que un campo vacío envíe una cadena vacía
+    // al model binder de C#. La API exige una duración total positiva.
+    const formularioDestino = document.querySelector('form[action$="/panel/geografia/destino"]');
+    const diasDestino = document.getElementById("Destino_DuracionDias");
+    const horasDestino = document.getElementById("Destino_DuracionHoras");
+    if (formularioDestino && diasDestino && horasDestino) {
+        formularioDestino.addEventListener("submit", event => {
+            if (diasDestino.value.trim() === "") diasDestino.value = "0";
+            if (Number(diasDestino.value) === 0 && Number(horasDestino.value) === 0) {
+                event.preventDefault();
+                horasDestino.setCustomValidity("Indica al menos 1 hora o 1 día.");
+                horasDestino.reportValidity();
+            } else {
+                horasDestino.setCustomValidity("");
+            }
+        });
+        horasDestino.addEventListener("input", () => horasDestino.setCustomValidity(""));
+        diasDestino.addEventListener("input", () => horasDestino.setCustomValidity(""));
+    }
     document.querySelectorAll(".geo-delete").forEach(form => {
         form.addEventListener("submit", event => {
             if (!confirm('¿Eliminar "' + form.dataset.nombre + '"? La operación se bloqueará si tiene tours o destinos asociados.')) {

@@ -1,0 +1,32 @@
+/* TourSmart RD 5.39 · Galería histórica pública. */
+.ts-catalog-tabs{display:flex;gap:.75rem;flex-wrap:wrap;margin:0 0 2rem}
+.ts-catalog-tabs a{display:inline-flex;align-items:center;min-height:47px;border-radius:999px;padding:.7rem 1.25rem;background:#fff;border:1px solid #d5e8e4;color:#17636c;font-weight:750;text-decoration:none;transition:background .2s,color .2s,box-shadow .2s}
+.ts-catalog-tabs a:hover{background:#e6f6f2;color:#065e65}
+.ts-catalog-tabs a.is-active{background:#087f80;color:#fff;border-color:#087f80;box-shadow:0 8px 24px #0b817e2b}
+.ts-aventuras-hero{background:linear-gradient(130deg,#092f3c,#0a4f57 65%,#148e83)}
+.ts-aventuras-section{background:linear-gradient(#f3faf8,#fff)}
+.ts-aventuras-heading{display:flex;align-items:center;justify-content:space-between;gap:2rem;flex-wrap:wrap;margin-bottom:2rem}
+.ts-aventuras-heading h2{color:#0d3e49;font-weight:850;font-size:clamp(1.8rem,3vw,2.8rem);letter-spacing:-.035em;margin:.35rem 0}
+.ts-aventuras-heading p{color:#587580;margin:0;max-width:660px}
+.ts-aventuras-count{background:#e4f5ef;border:1px solid #c4e6dc;border-radius:20px;padding:1rem 1.25rem;display:flex;gap:.3rem;align-items:center;color:#08746c}
+.ts-aventuras-count strong{font-size:2.2rem;line-height:1;font-weight:850}
+.ts-aventuras-count span{max-width:96px;line-height:1.2;font-size:.8rem;font-weight:700}
+.ts-aventuras-card{display:flex;flex-direction:column;background:#fff;border:1px solid #dfebe8;border-radius:24px;overflow:hidden;box-shadow:0 13px 35px #0c4b4710;transition:transform .2s,box-shadow .2s}
+.ts-aventuras-card:hover{transform:translateY(-4px);box-shadow:0 22px 45px #0c4b471a}
+.ts-aventuras-photo{position:relative;height:250px;overflow:hidden;background:radial-gradient(circle at 25% 20%,#b0eee0,transparent 45%),linear-gradient(145deg,#5ebdb8,#074c5b)}
+.ts-aventuras-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ts-aventuras-photo:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#003a4022 0%,transparent 35%,#00323acb 100%);pointer-events:none}
+.ts-aventuras-label{position:absolute;z-index:1;top:18px;left:18px;display:inline-flex;background:#e6fff2;color:#126848;padding:.45rem .7rem;border-radius:999px;font-size:.76rem;font-weight:850}
+.ts-aventuras-destination{position:absolute;z-index:1;bottom:18px;left:20px;right:18px;color:white;font-size:1.35rem;text-shadow:0 2px 12px #0005;line-height:1.3;overflow-wrap:anywhere}
+.ts-aventuras-content{padding:1.4rem;display:flex;flex-direction:column;flex:1}
+.ts-aventuras-meta{font-size:.79rem;font-weight:750;color:#16817c;letter-spacing:.01em}
+.ts-aventuras-content h3{font-size:1.28rem;color:#123c48;font-weight:850;line-height:1.3;margin:.75rem 0}
+.ts-aventuras-content p{font-size:.91rem;color:#647d82;line-height:1.6;margin:0 0 1.25rem}
+.ts-aventuras-details{display:flex;justify-content:space-between;gap:1rem;text-decoration:none;color:#087b75;background:#eaf8f5;padding:.8rem 1rem;border-radius:13px;font-weight:800;margin-top:auto}
+.ts-aventuras-details:hover{background:#d6f2ec;color:#065b56}
+.ts-aventuras-empty{text-align:center;max-width:780px;margin:auto;background:#fff;border-radius:24px;border:1px dashed #badfd8;padding:3rem 1.5rem}
+.ts-aventuras-empty>span{font-size:3rem;color:#12887e}
+.ts-aventuras-empty h3{color:#143f49;font-weight:850}
+.ts-aventuras-empty p{color:#647d82}
+@media(max-width:650px){.ts-catalog-tabs a{width:100%;justify-content:center}.ts-aventuras-photo{height:220px}.ts-aventuras-count{width:100%;justify-content:center}}
+@media(prefers-reduced-motion:reduce){.ts-aventuras-card{transition:none}.ts-aventuras-card:hover{transform:none}}

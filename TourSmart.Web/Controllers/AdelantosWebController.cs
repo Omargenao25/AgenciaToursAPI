@@ -46,6 +46,9 @@ public sealed class AdelantosWebController(IHttpClientFactory factory, IMemoryCa
         public decimal Devuelto { get; set; }
         public int PorcentajeAdelanto { get; set; }
         public DateTime? VencePendienteUtc { get; set; }
+        public DateTime? FechaTour { get; set; }
+        public TimeSpan? HoraTour { get; set; }
+        public bool CerradoOperativo { get; set; }
     }
 
     [Authorize(Roles = "Cliente")]
@@ -61,14 +64,20 @@ public sealed class AdelantosWebController(IHttpClientFactory factory, IMemoryCa
             if (status == HttpStatusCode.NotFound) return NotFound();
             if (estado is null) throw new HttpRequestException("No fue posible leer la reserva.");
             var (_, items) = await LeerAsync<List<ComprobanteListaItem>>($"{Base}/mis-reservas/{id}", jwt, ct);
+            var pagoNeto = estado.Pagado - estado.Devuelto;
+            var saldo = Math.Max(0, estado.Total - pagoNeto);
+            var faltanteMinimo = Math.Max(0, Math.Ceiling(estado.Total * estado.PorcentajeAdelanto) / 100m - pagoNeto);
             var model = new AdelantoClienteViewModel
             {
                 ReservaId = id, Tour = estado.Tour, EstadoReserva = estado.EstadoReserva,
                 Total = estado.Total, Pagado = estado.Pagado, Devuelto = estado.Devuelto,
                 PorcentajeAdelanto = estado.PorcentajeAdelanto,
                 VencePendienteUtc = estado.VencePendienteUtc,
-                Monto = Math.Min(Math.Max(0, estado.Total - (estado.Pagado - estado.Devuelto)),
-                    Math.Max(0, Math.Ceiling(estado.Total * estado.PorcentajeAdelanto) / 100m - (estado.Pagado - estado.Devuelto))),
+                TourIniciado = !estado.FechaTour.HasValue || !estado.HoraTour.HasValue ||
+                    estado.FechaTour.Value.Date.Add(estado.HoraTour.Value) <= TourSmart.Web.Services.HorarioAgencia.Ahora,
+                CerradoOperativo = estado.CerradoOperativo,
+                // El adelanto es un mínimo, nunca un máximo: permite elegir el 100 %.
+                Monto = faltanteMinimo > 0 ? Math.Min(saldo, faltanteMinimo) : saldo,
                 Comprobantes = items ?? new()
             };
             ViewBag.InstruccionesTransferencia = configuration["Pagos:InstruccionesTransferencia"];
@@ -77,7 +86,7 @@ public sealed class AdelantosWebController(IHttpClientFactory factory, IMemoryCa
         }
         catch (HttpRequestException)
         {
-            TempData["Error"] = "No fue posible consultar los adelantos. Intenta nuevamente.";
+            TempData["Error"] = "No fue posible consultar los pagos. Intenta nuevamente.";
         }
         catch (TaskCanceledException) when (!ct.IsCancellationRequested)
         {
@@ -119,7 +128,7 @@ public sealed class AdelantosWebController(IHttpClientFactory factory, IMemoryCa
                 resp.StatusCode switch
                 {
                     HttpStatusCode.Created => "Comprobante recibido. La agencia revisará la transferencia. No constituye un pago aprobado.",
-                    HttpStatusCode.Conflict => "La reserva está vencida, no está pendiente o ya hay un comprobante por revisar. Consulta el estado.",
+                    HttpStatusCode.Conflict => "No se pudo reportar: revisa si el tour ya inició, si existe otro comprobante en revisión, si la referencia está duplicada o si la reserva no tiene saldo.",
                     HttpStatusCode.BadRequest => "El monto, la referencia o el archivo no son válidos.",
                     HttpStatusCode.NotFound => "No se encontró esta reserva en tu cuenta.",
                     _ => $"No se pudo reportar el comprobante (HTTP {(int)resp.StatusCode})."
@@ -210,13 +219,22 @@ public sealed class AdelantosWebController(IHttpClientFactory factory, IMemoryCa
             using var req = Req(HttpMethod.Post, $"{Base}/{id}/{accion}", jwt);
             if (motivo is not null) req.Content = JsonContent.Create(new { Motivo = motivo });
             using var resp = await Api().SendAsync(req, ct);
+            // Los rechazos de la API ya tienen motivos específicos. No ocultarlos
+            // detrás de un mensaje genérico: el operador debe poder resolver el bloqueo.
+            var razon = resp.IsSuccessStatusCode ? "" : await resp.Content.ReadAsStringAsync(ct);
+            razon = razon.Trim().Trim('"');
+            if (razon.Length > 350) razon = razon[..350];
             TempData[resp.IsSuccessStatusCode ? "Exito" : "Error"] = resp.StatusCode switch
             {
                 HttpStatusCode.OK when accion == "aprobar" =>
-                    "Transferencia verificada y abono registrado. Ahora revisa si cumple el mínimo para confirmar la reserva.",
+                    "Transferencia verificada y abono registrado. Si la reserva está pendiente, ya puedes revisar su confirmación.",
                 HttpStatusCode.NoContent when accion == "rechazar" => "Comprobante rechazado con motivo registrado.",
-                HttpStatusCode.Conflict => "La reserva o el comprobante cambió. Revisa pagos, saldo y estado antes de continuar.",
+                HttpStatusCode.Conflict => string.IsNullOrWhiteSpace(razon)
+                    ? "No se pudo aprobar. Consulta el estado de la reserva y su saldo."
+                    : $"No se aprobó el comprobante: {razon}",
                 HttpStatusCode.NotFound => "No se encontró el comprobante.",
+                HttpStatusCode.BadRequest => string.IsNullOrWhiteSpace(razon)
+                    ? "La solicitud no es válida." : $"No se aprobó: {razon}",
                 _ => $"No se pudo completar la revisión (HTTP {(int)resp.StatusCode})."
             };
         }

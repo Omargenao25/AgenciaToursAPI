@@ -15,8 +15,12 @@ public sealed class VerificacionCorreoService(
     IConfiguration config,
     ILogger<VerificacionCorreoService> logger)
 {
+    // La confirmación de un token ya emitido NO debe depender de SMTP ni de la URL pública.
+    // Si el proveedor de correo falla después de enviar el enlace, el viajero aún puede activarse.
+    public bool ConfirmacionHabilitada => config.GetValue<bool>("EmailVerification:Enabled");
+
     public bool Habilitado =>
-        config.GetValue<bool>("EmailVerification:Enabled") &&
+        ConfirmacionHabilitada &&
         !string.IsNullOrWhiteSpace(config["Notifications:SmtpHost"]) &&
         !string.IsNullOrWhiteSpace(config["Notifications:SmtpUser"]) &&
         !string.IsNullOrWhiteSpace(config["Notifications:SmtpPassword"]) &&
@@ -133,7 +137,7 @@ public sealed class VerificacionCorreoService(
 
     public async Task<bool> ConfirmarAsync(string token, CancellationToken ct)
     {
-        if (!Habilitado || string.IsNullOrWhiteSpace(token) ||
+        if (!ConfirmacionHabilitada || string.IsNullOrWhiteSpace(token) ||
             !System.Text.RegularExpressions.Regex.IsMatch(token, "^[A-Fa-f0-9]{64}$"))
             return false;
 

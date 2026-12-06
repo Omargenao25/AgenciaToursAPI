@@ -13,7 +13,7 @@ public sealed class HomeController(IToursApiClient toursApi) : Controller
             var tours = await toursApi.GetToursAsync(cancellationToken);
             return View(new CatalogoViewModel
             {
-                Tours = tours.Where(t => t.Reservable).OrderBy(t => t.Fecha).Take(3).ToList()
+                Tours = CatalogoExperiencias.Proximas(tours, HorarioAgencia.Ahora).Where(t => t.Reservable).Take(3).ToList()
             });
         }
         catch (HttpRequestException)
