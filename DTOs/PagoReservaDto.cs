@@ -50,4 +50,17 @@ public sealed class EstadoPagosReservaDto
     public decimal Saldo => Math.Max(0m, Total - NetoRecibido);
     public string EstadoFinanciero => NetoRecibido <= 0 ? "Sin saldo recibido" : NetoRecibido >= Total ? "Pagada" : "Pago parcial";
     public List<PagoReservaRespuestaDto> Pagos { get; set; } = new();
+    public List<ComprobantePagoAdminDto> Comprobantes { get; set; } = new();
+    public int ComprobantesPendientes => Comprobantes.Count(c => c.Estado == "Pendiente");
+}
+
+public sealed class ComprobantePagoAdminDto
+{
+    public long Id { get; set; }
+    public decimal MontoReportado { get; set; }
+    public string Referencia { get; set; } = "";
+    public string Estado { get; set; } = "";
+    public DateTime CreadoUtc { get; set; }
+    public int? PagoReservaId { get; set; }
+    public string? MotivoRevision { get; set; }
 }
