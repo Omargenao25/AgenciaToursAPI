@@ -86,12 +86,58 @@
             </div>
             <p class="dashboard-footnote mb-0">El adelanto no constituye un cargo en línea. La confirmación está protegida por una nueva validación financiera en la API.</p>
         </div>
+        <section class="dashboard-table mb-4 p-4 ts-admin-payment-proof">
+            <div class="dashboard-table-title">
+                <h2>Transferencias del cliente</h2>
+                <span>@Model.Resumen.Comprobantes.Count comprobante(s)</span>
+            </div>
+            <p class="text-secondary small mb-3">Reportado no significa cobrado. Solo las transferencias aprobadas se incluyen en «Recibido neto».</p>
+            @if (Model.Resumen.TieneComprobantePendiente)
+            {
+                <div class="alert alert-warning d-flex justify-content-between align-items-center flex-wrap gap-2">
+                    <span><strong>@Model.Resumen.Comprobantes.Count(x => x.Estado == "Pendiente") por revisar</strong> · RD$ @Model.Resumen.MontoReportadoPendiente.ToString("N2") reportados, aún sin verificar.</span>
+                    <a class="btn btn-sm btn-dark-pill" asp-controller="AdelantosWeb" asp-action="Revision">Revisar comprobantes</a>
+                </div>
+            }
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead><tr><th>Comprobante</th><th>Fecha</th><th>Referencia</th><th>Reportado</th><th>Situación</th><th>Acción</th></tr></thead>
+                    <tbody>
+                    @foreach (var item in Model.Resumen.Comprobantes)
+                    {
+                        <tr>
+                            <td>#@item.Id</td>
+                            <td>@item.CreadoUtc.ToString("dd/MM/yyyy HH:mm") UTC</td>
+                            <td>@item.Referencia</td>
+                            <td><strong>RD$ @item.MontoReportado.ToString("N2")</strong></td>
+                            <td>
+                                <span class="ts-client-proof-status @(item.Estado == "Aprobado" ? "is-approved" : item.Estado == "Rechazado" ? "is-rejected" : "is-review")">@item.Estado</span>
+                                @if (item.PagoReservaId is int pagoId)
+                                { <small class="d-block text-secondary">Pago verificado #@pagoId</small> }
+                                @if (!string.IsNullOrWhiteSpace(item.MotivoRevision))
+                                { <small class="d-block text-secondary">@item.MotivoRevision</small> }
+                            </td>
+                            <td>
+                                <a asp-controller="AdelantosWeb" asp-action="Descargar" asp-route-id="@item.Id" class="btn btn-sm btn-outline-secondary">Comprobante</a>
+                                @if (item.Estado == "Pendiente")
+                                { <a asp-controller="AdelantosWeb" asp-action="Revision" class="btn btn-sm btn-outline-primary">Revisar</a> }
+                            </td>
+                        </tr>
+                    }
+                    @if (!Model.Resumen.Comprobantes.Any())
+                    {
+                        <tr><td colspan="6" class="text-secondary py-4 text-center">El cliente aún no ha enviado comprobantes.</td></tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </section>
         <div class="row g-4">
             <div class="col-lg-5">
                 <div class="tour-admin-form">
-                    <span class="eyebrow">REGISTRO DE MOVIMIENTO</span>
-                    <h2 class="mt-2 mb-2">Nuevo <em>abono.</em></h2>
-                    <p class="text-secondary">Estado de la reserva: <strong>@Model.Resumen.EstadoReserva</strong>. Estado financiero: <strong>@Model.Resumen.EstadoFinanciero</strong>.</p>
+                    <span class="eyebrow">COBROS EXTERNOS</span>
+                    <h2 class="mt-2 mb-2">Pago <em>manual.</em></h2>
+                    <p class="text-secondary small">Solo efectivo u otros cobros verificados que el cliente no haya enviado como comprobante.</p>
                     @if (cancelada)
                     {
                         <div class="alert alert-warning">Esta reserva está cancelada. No se pueden registrar pagos.</div>
@@ -100,9 +146,19 @@
                     {
                         <div class="alert alert-success">Esta reserva está pagada en su totalidad.</div>
                     }
+                    else if (Model.Resumen.TieneComprobantePendiente)
+                    {
+                        <div class="alert alert-warning">
+                            <strong>Registro manual bloqueado.</strong> Hay una transferencia reportada por el cliente.
+                            Revísala primero para evitar duplicar el cobro.
+                            <a asp-controller="AdelantosWeb" asp-action="Revision" class="d-block mt-2">Ir a revisión de comprobantes</a>
+                        </div>
+                    }
                     else
                     {
-                        <form asp-controller="PagosWeb" asp-action="Registrar" asp-route-reservaId="@Model.ReservaId" method="post">
+                        <details class="ts-admin-manual-payment" open="@(!ViewData.ModelState.IsValid)">
+                            <summary class="btn btn-outline-secondary">Registrar un cobro externo</summary>
+                        <form asp-controller="PagosWeb" asp-action="Registrar" asp-route-reservaId="@Model.ReservaId" method="post" class="mt-3">
                             @Html.AntiForgeryToken()
                             <input asp-for="ReservaId" type="hidden" />
                             <input asp-for="ClaveOperacion" type="hidden" />
@@ -129,16 +185,17 @@
                                 <textarea asp-for="Observacion" class="form-control" maxlength="200" rows="3"></textarea>
                                 <span asp-validation-for="Observacion" class="text-danger small"></span>
                             </div>
-                            <div class="alert alert-info">Registra únicamente dinero efectivamente recibido por la agencia. Este formulario no realiza cargos a tarjetas ni transferencias.</div>
-                            <button type="submit" class="btn btn-accent">Registrar pago ↗</button>
+                            <p class="small text-secondary">Comprueba el ingreso en el banco o caja antes de registrarlo.</p>
+                            <button type="submit" class="btn btn-accent">Registrar cobro externo</button>
                         </form>
+                        </details>
                     }
                 </div>
             </div>
             <div class="col-lg-7">
                 <div class="dashboard-table">
                     <div class="dashboard-table-title">
-                        <h3>Historial de pagos</h3>
+                        <h3>Pagos verificados</h3>
                         <span>@Model.Resumen.Pagos.Count movimiento(s)</span>
                     </div>
                     <div class="table-responsive">
@@ -169,3 +226,9 @@
         </div>
     </div>
 </section>
+
+<style>
+.ts-admin-manual-payment summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center}
+.ts-admin-manual-payment summary::-webkit-details-marker{display:none}
+.ts-admin-payment-proof .table td{vertical-align:middle}
+</style>

@@ -1,0 +1,15 @@
+**/bin/
+**/obj/
+.git/
+.github/
+.vs/
+.vscode/
+**/*.user
+**/*.suo
+**/*.pfx
+**/*.key
+**/*.pem
+**/appsettings.Development.json
+**/secrets.json
+**/wwwroot/uploads/
+out/

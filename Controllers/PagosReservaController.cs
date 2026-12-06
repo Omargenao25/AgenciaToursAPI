@@ -43,6 +43,15 @@ public sealed class PagosReservaController(ApplicationDbContext db) : Controller
                 Observacion = p.Observacion,
                 RegistradoPor = p.RegistradoPor
             }).ToListAsync(ct);
+        var comprobantes = await db.ComprobantesTransferencia.AsNoTracking()
+            .Where(c => c.ReservaId == reservaId)
+            .OrderByDescending(c => c.CreadoUtc).ThenByDescending(c => c.Id)
+            .Select(c => new ComprobantePagoAdminDto {
+                Id = c.Id, MontoReportado = c.MontoReportado,
+                Referencia = c.Referencia, Estado = c.Estado,
+                CreadoUtc = c.CreadoUtc, PagoReservaId = c.PagoReservaId,
+                MotivoRevision = c.MotivoRevision
+            }).ToListAsync(ct);
         var devuelto = await db.ReembolsosReserva.AsNoTracking()
             .Where(x => x.ReservaId == reservaId)
             .SumAsync(x => (decimal?)x.Monto, ct) ?? 0m;
@@ -53,7 +62,8 @@ public sealed class PagosReservaController(ApplicationDbContext db) : Controller
             MotivoCancelacion = reserva.MotivoCancelacion,
             FechaTour = reserva.FechaTour, HoraTour = reserva.HoraTour,
             PorcentajeAdelanto = reserva.PorcentajeAdelanto,
-            Pagado = pagos.Sum(p => p.Monto), Devuelto = devuelto, Pagos = pagos
+            Pagado = pagos.Sum(p => p.Monto), Devuelto = devuelto, Pagos = pagos,
+            Comprobantes = comprobantes
         });
     }
 
@@ -90,6 +100,12 @@ public sealed class PagosReservaController(ApplicationDbContext db) : Controller
 
         if (reserva.Estado == EstadosReserva.Cancelada)
             return Conflict("No se pueden registrar pagos en reservas canceladas.");
+        // Primero conciliar los comprobantes enviados por el cliente. Un registro
+        // manual mientras hay uno pendiente podría acreditar la misma transferencia
+        // antes de que el operador revise el comprobante.
+        if (await db.ComprobantesTransferencia.AnyAsync(c =>
+            c.ReservaId == reservaId && c.Estado == "Pendiente", ct))
+            return Conflict("Hay un comprobante del cliente pendiente de revisión. Apruébalo o recházalo antes de registrar otro pago.");
         // No registrar el primer pago después de que expiró el plazo.
         // Si ya hay pagos, la reserva queda protegida para conciliación manual.
         var tienePagosPrevios = await db.PagosReserva.AnyAsync(p => p.ReservaId == reservaId, ct);
@@ -97,6 +113,17 @@ public sealed class PagosReservaController(ApplicationDbContext db) : Controller
             reserva.VencePendienteUtc is DateTime vencimiento &&
             vencimiento <= DateTime.UtcNow && !tienePagosPrevios)
             return Conflict("El plazo para registrar el adelanto venció. Esta reserva se cancelará automáticamente.");
+        // Impide registrar manualmente una referencia ya validada desde un
+        // comprobante o un asiento anterior de la misma reserva.
+        var referencia = (dto.Referencia ?? "").Trim();
+        if (referencia.Length > 0)
+        {
+            if (await db.ComprobantesTransferencia.AnyAsync(c => c.ReservaId == reservaId &&
+                c.Estado == "Aprobado" && c.Referencia.ToUpper() == referencia.ToUpper(), ct) ||
+                await db.PagosReserva.AnyAsync(p => p.ReservaId == reservaId &&
+                p.Referencia.ToUpper() == referencia.ToUpper(), ct))
+                return Conflict("Esta referencia ya está registrada como pago recibido en la reserva.");
+        }
         if (!await db.MetodosPago.AnyAsync(m => m.Id == dto.MetodoPagoId, ct))
             return BadRequest("Método de pago no válido.");
 

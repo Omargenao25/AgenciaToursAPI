@@ -13,7 +13,8 @@ public sealed class ToursController(IToursApiClient toursApi) : Controller
         try
         {
             var tours = await toursApi.GetToursAsync(cancellationToken);
-            var filtrados = tours.AsEnumerable();
+            // En el catálogo de reservas nunca listar excursiones pasadas.
+            var filtrados = CatalogoExperiencias.Proximas(tours, HorarioAgencia.Ahora).AsEnumerable();
             if (paisId > 0)
                 filtrados = filtrados.Where(t => t.PaisId == paisId);
             if (destinoId > 0)
@@ -50,6 +51,29 @@ public sealed class ToursController(IToursApiClient toursApi) : Controller
         catch (TaskCanceledException) when (!cancellationToken.IsCancellationRequested)
         {
             return View(new CatalogoViewModel { ServicioDisponible = false, Busqueda = busqueda, Categoria = categoria });
+        }
+    }
+
+    // Un historial público separado evita ofrecer como reservables las salidas pasadas.
+    // Sólo se presentan como realizadas las excursiones con cierre operativo.
+    [HttpGet("/aventuras")]
+    public async Task<IActionResult> Aventuras(CancellationToken cancellationToken)
+    {
+        try
+        {
+            var tours = await toursApi.GetToursAsync(cancellationToken);
+            return View(new CatalogoViewModel
+            {
+                Tours = CatalogoExperiencias.Realizadas(tours, HorarioAgencia.Ahora)
+            });
+        }
+        catch (HttpRequestException)
+        {
+            return View(new CatalogoViewModel { ServicioDisponible = false });
+        }
+        catch (TaskCanceledException) when (!cancellationToken.IsCancellationRequested)
+        {
+            return View(new CatalogoViewModel { ServicioDisponible = false });
         }
     }
 

@@ -21,6 +21,7 @@
                 <a class="btn btn-dark-pill me-2" asp-controller="MiCuentaWeb" asp-action="MisReservas">Mis reservas ↗</a>
                 <a class="btn btn-dark-pill me-2" asp-controller="MiCuentaWeb" asp-action="Perfil">Mi perfil ↗</a>
                 <a class="btn btn-accent" asp-controller="Tours" asp-action="Index">Explorar excursiones ↗</a>
+                <a class="btn btn-dark-pill" asp-controller="SoporteWeb" asp-action="Index">Centro de ayuda ↗</a>
             </div>
         }
         else if (!Model.ApiDisponible)
@@ -55,6 +56,7 @@
             <div class="ts-quicklinks ts-v3-admin-nav mb-4" aria-label="Accesos rápidos de administración">
                 <a asp-controller="ReservasWeb" asp-action="Index">◉ Gestionar reservas</a>
                 <a asp-controller="AdelantosWeb" asp-action="Revision">▤ Revisar adelantos</a>
+                <a asp-controller="SoporteWeb" asp-action="Index">✉ Atención al cliente</a>
                 <a asp-controller="ToursAdmin" asp-action="Index">✦ Gestionar tours</a>
                 <a asp-controller="GeografiaAdmin" asp-action="Index">⌖ Países y destinos</a>
                 <a asp-controller="CategoriasAdmin" asp-action="Index">▦ Categorías</a>
@@ -62,7 +64,7 @@
                 <a asp-controller="GuiasAdmin" asp-action="Index">♧ Guías turísticos</a>
                 <a asp-controller="PortadaAdmin" asp-action="Index">▧ Imagen de portada</a>
                 <a asp-controller="ClientesAdmin" asp-action="Index">♧ Gestionar clientes</a>
-                @if (User.IsInRole("Administrador")) { <a asp-controller="ReportesWeb" asp-action="Finanzas">▥ Finanzas</a><a asp-controller="TableroAdelantos" asp-action="Index">◫ Control de adelantos</a> }
+                @if (User.IsInRole("Administrador")) { <a asp-controller="ReportesWeb" asp-action="Finanzas">▥ Finanzas</a><a asp-controller="TableroAdelantos" asp-action="Index">◫ Control de adelantos</a><a asp-controller="MetodosPagoAdmin" asp-action="Index">▤ Métodos de pago</a> }
             </div>
             <div class="row g-3 mb-5 ts-v3-metrics">
                 <div class="col-6 col-xl"><div class="metric-card"><span>Tours futuros</span><strong>@Model.ToursFuturos</strong><small>Excursiones por iniciar</small></div></div>

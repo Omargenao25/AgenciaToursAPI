@@ -1,0 +1,152 @@
+@model TourSmart.Web.Models.TicketSoporteDetalle
+@{
+    ViewData["Title"] = "Caso #" + Model.Id;
+    var personal = ViewBag.EsPersonal is true;
+    var cerrado = Model.Estado == "Cerrada";
+    var estadoClase = Model.Estado switch
+    {
+        "Cerrada" => "is-closed",
+        "Respondida" => "is-answered",
+        "EnRevision" => "is-review",
+        _ => "is-open"
+    };
+    var etiqueta = Model.Estado switch
+    {
+        "Cerrada" => "Finalizado",
+        "Respondida" => "Respondido",
+        "EnRevision" => "En revisión",
+        _ => "Abierto"
+    };
+}
+<section class="inner-hero dashboard-hero ts-support-hero">
+    <div class="container">
+        <a class="back-link" asp-controller="SoporteWeb" asp-action="Index">← Volver al Centro de Ayuda</a>
+        <span class="eyebrow">TOURSMART RD · CASO #@Model.Id</span>
+        <h1>@Model.Asunto</h1>
+        <p>Consulta y administra el seguimiento de esta solicitud.</p>
+    </div>
+</section>
+<section class="section-space ts-support-section">
+    <div class="container ts-support-detail-container">
+        @if (TempData["Exito"] is string exito) { <div class="alert alert-success" role="status">@exito</div> }
+        @if (TempData["Error"] is string error) { <div class="alert alert-warning" role="alert">@error</div> }
+
+        <div class="ts-support-case-heading">
+            <div>
+                <span class="ts-support-kicker">DETALLES DE LA SOLICITUD</span>
+                <h2>Caso #@Model.Id <span class="ts-support-state @estadoClase">@etiqueta</span></h2>
+                <p>Registrado el @Model.CreadoUtc.ToString("dd/MM/yyyy 'a las' HH:mm") UTC</p>
+            </div>
+            <a asp-controller="SoporteWeb" asp-action="Index" class="btn btn-outline-secondary">Ver todos los casos</a>
+        </div>
+
+        <div class="ts-support-case-facts">
+            <div><span>Tipo de solicitud</span><strong>@(Model.Tipo == "Reclamacion" ? "Reclamación" : Model.Tipo)</strong></div>
+            <div><span>Viajero</span><strong>@Model.Cliente</strong></div>
+            <div><span>Reserva vinculada</span><strong>@(Model.ReservaId.HasValue ? "#" + Model.ReservaId.Value : "Sin vincular")</strong></div>
+            <div><span>Mensajes</span><strong>@Model.Mensajes.Count</strong></div>
+        </div>
+
+        @if (personal)
+        {
+            <section class="ts-support-action-panel" aria-label="Acciones para atención al cliente">
+                <div class="ts-support-action-copy">
+                    <span class="ts-support-kicker">GESTIÓN DEL CASO</span>
+                    <h3>@(cerrado ? "Caso finalizado" : "Resolver esta solicitud")</h3>
+                    <p>@(cerrado ? "Este caso está cerrado. Puedes reabrirlo si el viajero requiere seguimiento." : "Actualiza el estado o finaliza el caso cuando la situación esté resuelta.")</p>
+                </div>
+                <div class="ts-support-actions">
+                    @if (cerrado)
+                    {
+                        <form asp-controller="SoporteWeb" asp-action="Estado" asp-route-id="@Model.Id" method="post">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="estado" value="Abierta" />
+                            <button type="submit" class="btn btn-outline-primary">↺ Reabrir caso</button>
+                        </form>
+                    }
+                    else
+                    {
+                        @if (Model.Estado != "EnRevision")
+                        {
+                            <form asp-controller="SoporteWeb" asp-action="Estado" asp-route-id="@Model.Id" method="post">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="estado" value="EnRevision" />
+                                <button type="submit" class="btn btn-outline-primary">En revisión</button>
+                            </form>
+                        }
+                        @if (Model.Estado != "Respondida")
+                        {
+                            <form asp-controller="SoporteWeb" asp-action="Estado" asp-route-id="@Model.Id" method="post">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="estado" value="Respondida" />
+                                <button type="submit" class="btn btn-outline-success">Marcar respondido</button>
+                            </form>
+                        }
+                        <form asp-controller="SoporteWeb" asp-action="Estado" asp-route-id="@Model.Id" method="post" class="ts-support-close-form">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="estado" value="Cerrada" />
+                            <button type="submit" class="btn btn-danger">✓ Finalizar caso</button>
+                        </form>
+                    }
+                </div>
+            </section>
+        }
+
+        <section class="ts-support-conversation" aria-labelledby="ts-support-messages-heading">
+            <div class="ts-support-conversation-head">
+                <div>
+                    <span class="ts-support-kicker">SEGUIMIENTO</span>
+                    <h3 id="ts-support-messages-heading">Conversación</h3>
+                </div>
+                <span class="ts-support-messages-count">@Model.Mensajes.Count mensaje(s)</span>
+            </div>
+
+            <div class="ts-support-thread">
+                @foreach (var mensaje in Model.Mensajes)
+                {
+                    <article class="ts-support-message @(mensaje.EsPersonal ? "is-agency" : "is-client")">
+                        <div class="ts-support-message-head">
+                            <span class="ts-support-avatar" aria-hidden="true">@(mensaje.EsPersonal ? "✦" : "●")</span>
+                            <div class="ts-support-message-meta">
+                                <strong>@(mensaje.EsPersonal ? "Agencia · " : "Viajero · ")@mensaje.Autor</strong>
+                                <small>@mensaje.CreadoUtc.ToString("dd/MM/yyyy · HH:mm") UTC</small>
+                            </div>
+                        </div>
+                        <p>@mensaje.Contenido</p>
+                    </article>
+                }
+            </div>
+
+            @if (!cerrado)
+            {
+                <form asp-controller="SoporteWeb" asp-action="Responder" asp-route-id="@Model.Id" method="post" class="ts-support-reply">
+                    @Html.AntiForgeryToken()
+                    <label for="Mensaje" class="form-label fw-bold">@(personal ? "Responder al viajero" : "Escribir a la agencia")</label>
+                    <textarea id="Mensaje" name="Mensaje" class="form-control" rows="5" maxlength="3000" required placeholder="Escribe aquí tu respuesta. Nuestro equipo podrá consultarla en este caso."></textarea>
+                    <div class="ts-support-reply-bottom">
+                        <small>Tu mensaje quedará guardado en el historial del caso.</small>
+                        <button type="submit" class="btn btn-accent">Enviar respuesta ↗</button>
+                    </div>
+                </form>
+            }
+            else
+            {
+                <div class="ts-support-closed-note" role="status">
+                    <strong>✓ Caso finalizado</strong>
+                    <p class="mb-0">La conversación está cerrada. @(personal ? "Puedes reabrirla desde las acciones del caso." : "Si necesitas más ayuda, crea una nueva solicitud.")</p>
+                </div>
+            }
+        </section>
+    </div>
+</section>
+@section Scripts {
+<script>
+document.querySelectorAll(".ts-support-close-form").forEach(form => {
+    form.addEventListener("submit", event => {
+        if (!window.confirm("¿Finalizar este caso? No se podrán enviar nuevas respuestas hasta que un operador lo reabra.")) {
+            event.preventDefault();
+        }
+    });
+});
+</script>
+}

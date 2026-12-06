@@ -2,7 +2,7 @@
 @{ ViewData["Title"] = "Mis reservas"; }
 <section class="inner-hero dashboard-hero"><div class="container">
 <span class="eyebrow">MI ESPACIO · TOURSMART RD</span><h1>Mis <em>reservas.</em></h1>
-<p>Consulta tus experiencias y el estado de cada solicitud.</p>
+
 </div></section>
 <section class="section-space"><div class="container">
 @if (TempData["Exito"] is string exito) { <div class="alert alert-success" role="status">@exito</div> }
@@ -32,21 +32,21 @@ else
       {
         <div class="ts-client-next-action is-pending">
           <strong>¿Qué sigue?</strong>
-          <span>Revisa el adelanto requerido y las instrucciones bancarias de la agencia. Tu solicitud aún no está confirmada.</span>
+          <span>Completa tu pago para confirmar la reserva.</span>
         </div>
       }
       else if (item.Estado == "Confirmada")
       {
         <div class="ts-client-next-action is-confirmed">
           <strong>¡Reserva confirmada!</strong>
-          <span>Consulta los detalles de salida y conserva tu constancia junto con tu identificación.</span>
+          <span>Tu próxima experiencia está lista.</span>
         </div>
       }
       else if (item.Estado == "Cancelada")
       {
         <div class="ts-client-next-action is-cancelled">
           <strong>Reserva cancelada</strong>
-          <span>Puedes conservar la constancia histórica y consultar nuevas experiencias.</span>
+
         </div>
       }
       <div class="ts-client-reservation-data">
@@ -60,7 +60,7 @@ else
         {
           <a class="btn btn-outline-secondary btn-sm" asp-controller="Tours" asp-action="Detalle" asp-route-id="@item.TourId">Ver excursión</a>
         }
-        <a class="btn btn-outline-primary btn-sm" asp-controller="AdelantosWeb" asp-action="MiReserva" asp-route-id="@item.Id">Adelanto / pago</a>
+        <a class="btn btn-outline-primary btn-sm" asp-controller="AdelantosWeb" asp-action="MiReserva" asp-route-id="@item.Id">Gestionar pago</a>
         @if (item.PuedeCancelar)
         {
           <form asp-controller="MiCuentaWeb" asp-action="CancelarMiReserva" asp-route-id="@item.Id" method="post" class="mi-cancel-form" data-reserva="@item.Id" data-tour="@item.Tour">
@@ -73,7 +73,7 @@ else
   }
 }
 </div>
-<p class="dashboard-footnote">Puedes cancelar una reserva pendiente o confirmada antes del inicio de su tour. Se conserva el registro en tu historial y las plazas vuelven a estar disponibles.</p>
+
 </div></section>
 
 @section Scripts {

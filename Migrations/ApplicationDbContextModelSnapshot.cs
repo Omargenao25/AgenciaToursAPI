@@ -250,6 +250,43 @@ namespace AgenciaToursAPI.Migrations
                     b.ToTable("MetodosPago");
                 });
 
+            modelBuilder.Entity("AgenciaToursAPI.Models.TicketSoporte", b =>
+                {
+                    b.Property<int>("Id").ValueGeneratedOnAdd().HasColumnType("int");
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+                    b.Property<int>("ClienteUsuarioId").HasColumnType("int");
+                    b.Property<int?>("ReservaId").HasColumnType("int");
+                    b.Property<string>("Tipo").IsRequired().HasMaxLength(20).HasColumnType("nvarchar(20)");
+                    b.Property<string>("Asunto").IsRequired().HasMaxLength(120).HasColumnType("nvarchar(120)");
+                    b.Property<string>("Estado").IsRequired().HasMaxLength(20).HasColumnType("nvarchar(20)");
+                    b.Property<DateTime>("CreadoUtc").HasColumnType("datetime2");
+                    b.Property<DateTime>("ActualizadoUtc").HasColumnType("datetime2");
+                    b.HasKey("Id");
+                    b.HasIndex("ClienteUsuarioId", "CreadoUtc");
+                    b.HasIndex("Estado", "ActualizadoUtc");
+                    b.HasIndex("ReservaId");
+                    b.ToTable("TicketsSoporte", t =>
+                        {
+                            t.HasCheckConstraint("CK_TicketsSoporte_Tipo", "[Tipo] IN (N'Consulta', N'Reclamacion', N'Sugerencia')");
+                            t.HasCheckConstraint("CK_TicketsSoporte_Estado", "[Estado] IN (N'Abierta', N'EnRevision', N'Respondida', N'Cerrada')");
+                        });
+                });
+
+            modelBuilder.Entity("AgenciaToursAPI.Models.MensajeSoporte", b =>
+                {
+                    b.Property<long>("Id").ValueGeneratedOnAdd().HasColumnType("bigint");
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+                    b.Property<int>("TicketSoporteId").HasColumnType("int");
+                    b.Property<int>("AutorUsuarioId").HasColumnType("int");
+                    b.Property<bool>("EsPersonal").HasColumnType("bit");
+                    b.Property<string>("Contenido").IsRequired().HasMaxLength(3000).HasColumnType("nvarchar(3000)");
+                    b.Property<DateTime>("CreadoUtc").HasColumnType("datetime2");
+                    b.HasKey("Id");
+                    b.HasIndex("TicketSoporteId", "CreadoUtc");
+                    b.HasIndex("AutorUsuarioId");
+                    b.ToTable("MensajesSoporte");
+                });
+
             modelBuilder.Entity("AgenciaToursAPI.Models.Pais", b =>
                 {
                     b.Property<int>("Id")
@@ -826,6 +863,27 @@ namespace AgenciaToursAPI.Migrations
                     b.Navigation("Pais");
 
                     b.Navigation("Transporte");
+                });
+
+            modelBuilder.Entity("AgenciaToursAPI.Models.TicketSoporte", b =>
+                {
+                    b.HasOne("AgenciaToursAPI.Models.Usuario", "ClienteUsuario").WithMany()
+                        .HasForeignKey("ClienteUsuarioId").OnDelete(DeleteBehavior.NoAction).IsRequired();
+                    b.HasOne("AgenciaToursAPI.Models.Reserva", "Reserva").WithMany()
+                        .HasForeignKey("ReservaId").OnDelete(DeleteBehavior.NoAction);
+                    b.Navigation("ClienteUsuario");
+                    b.Navigation("Reserva");
+                    b.Navigation("Mensajes");
+                });
+
+            modelBuilder.Entity("AgenciaToursAPI.Models.MensajeSoporte", b =>
+                {
+                    b.HasOne("AgenciaToursAPI.Models.TicketSoporte", "TicketSoporte").WithMany("Mensajes")
+                        .HasForeignKey("TicketSoporteId").OnDelete(DeleteBehavior.Cascade).IsRequired();
+                    b.HasOne("AgenciaToursAPI.Models.Usuario", "AutorUsuario").WithMany()
+                        .HasForeignKey("AutorUsuarioId").OnDelete(DeleteBehavior.NoAction).IsRequired();
+                    b.Navigation("TicketSoporte");
+                    b.Navigation("AutorUsuario");
                 });
 
             modelBuilder.Entity("AgenciaToursAPI.Models.VerificacionCorreo", b =>

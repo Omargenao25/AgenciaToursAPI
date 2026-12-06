@@ -9,6 +9,13 @@ public sealed class ComprobanteListaItem
     public int ReservaId { get; set; }
     public string Cliente { get; set; } = "";
     public string Tour { get; set; } = "";
+    public string EstadoReserva { get; set; } = "";
+    public string? MotivoBloqueo { get; set; }
+    public decimal TotalReserva { get; set; }
+    public decimal PagadoVerificado { get; set; }
+    public decimal Devuelto { get; set; }
+    public decimal NetoVerificado => PagadoVerificado - Devuelto;
+    public decimal SaldoReserva => Math.Max(0, TotalReserva - NetoVerificado);
     public decimal MontoReportado { get; set; }
     public string Referencia { get; set; } = "";
     public string Estado { get; set; } = "";
@@ -28,6 +35,12 @@ public sealed class AdelantoClienteViewModel
     public decimal Devuelto { get; set; }
     public int PorcentajeAdelanto { get; set; } = 30;
     public DateTime? VencePendienteUtc { get; set; }
+    public bool TourIniciado { get; set; }
+    public bool CerradoOperativo { get; set; }
+    public bool PuedeReportarPago => !TourIniciado && !CerradoOperativo &&
+        (EstadoReserva == "Confirmada" || (EstadoReserva == "Pendiente" &&
+        (!VencePendienteUtc.HasValue || VencePendienteUtc.Value > DateTime.UtcNow))) &&
+        Saldo > 0 && !Comprobantes.Any(x => x.Estado == "Pendiente");
     public decimal AdelantoMinimo => Math.Ceiling(Total * PorcentajeAdelanto) / 100m;
     public decimal Saldo => Math.Max(0, Total - (Pagado - Devuelto));
     public decimal FaltanteAdelanto => Math.Max(0, AdelantoMinimo - (Pagado - Devuelto));

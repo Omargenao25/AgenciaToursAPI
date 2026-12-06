@@ -70,6 +70,8 @@ public sealed class PagosWebController(
             await Cargar(model, jwt, ct);
             if (model.Resumen.EstadoReserva == "Cancelada")
                 ModelState.AddModelError("", "No se pueden registrar pagos en reservas canceladas.");
+            if (model.Resumen.TieneComprobantePendiente)
+                ModelState.AddModelError("", "Primero revisa el comprobante del cliente. No registres manualmente esa transferencia.");
             if (model.Monto > model.Resumen.Saldo)
                 ModelState.AddModelError(nameof(model.Monto), "El monto supera el saldo disponible.");
             if (!model.Metodos.Any(m => m.Value == model.MetodoPagoId.ToString()))
@@ -87,7 +89,7 @@ public sealed class PagosWebController(
                 }
                 ModelState.AddModelError("", status switch
                 {
-                    HttpStatusCode.Conflict => "No se pudo registrar: el importe supera el saldo, la reserva está cancelada o la operación se reutilizó con otros datos.",
+                    HttpStatusCode.Conflict => "No se registró: comprueba si hay comprobantes pendientes, pagos duplicados, saldo insuficiente o una reserva cancelada.",
                     HttpStatusCode.BadRequest => "Revisa el importe, el método de pago y los datos ingresados.",
                     HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden => "Tu sesión no está autorizada para registrar pagos.",
                     _ => $"No se pudo registrar el pago (HTTP {(int)status})."
