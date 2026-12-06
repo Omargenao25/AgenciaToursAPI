@@ -150,7 +150,13 @@ public sealed class ComprobantesTransferenciaController(ApplicationDbContext db,
             .Select(x => new {
                 x.Id, x.ReservaId, x.MontoReportado, x.Referencia, x.CreadoUtc,
                 Cliente = x.Cliente.Nombre + " " + x.Cliente.Apellido,
-                Tour = x.Reserva.Tour != null ? x.Reserva.Tour.Nombre : ""
+                Tour = x.Reserva.Tour != null ? x.Reserva.Tour.Nombre : "",
+                EstadoReserva = x.Reserva.Estado,
+                TotalReserva = x.Reserva.Total,
+                PagadoVerificado = db.PagosReserva.Where(p => p.ReservaId == x.ReservaId)
+                    .Sum(p => (decimal?)p.Monto) ?? 0m,
+                Devuelto = db.ReembolsosReserva.Where(r => r.ReservaId == x.ReservaId)
+                    .Sum(r => (decimal?)r.Monto) ?? 0m
             }).Take(100).ToListAsync(ct);
         return Ok(registros);
     }

@@ -9,6 +9,12 @@ public sealed class ComprobanteListaItem
     public int ReservaId { get; set; }
     public string Cliente { get; set; } = "";
     public string Tour { get; set; } = "";
+    public string EstadoReserva { get; set; } = "";
+    public decimal TotalReserva { get; set; }
+    public decimal PagadoVerificado { get; set; }
+    public decimal Devuelto { get; set; }
+    public decimal NetoVerificado => PagadoVerificado - Devuelto;
+    public decimal SaldoReserva => Math.Max(0, TotalReserva - NetoVerificado);
     public decimal MontoReportado { get; set; }
     public string Referencia { get; set; } = "";
     public string Estado { get; set; } = "";
