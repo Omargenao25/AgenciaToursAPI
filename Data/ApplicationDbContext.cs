@@ -36,6 +36,10 @@ namespace AgenciaToursAPI.Data
         public DbSet<ReembolsoReserva> ReembolsosReserva { get; set; }
 
         public DbSet<Usuario> Usuarios { get; set; }
+
+        // Fase SaaS: entidades nuevas; los datos legados permanecen intactos.
+        public DbSet<Agencia> Agencias { get; set; }
+        public DbSet<UsuarioAgencia> UsuariosAgencias { get; set; }
         public DbSet<TicketSoporte> TicketsSoporte { get; set; }
         public DbSet<MensajeSoporte> MensajesSoporte { get; set; }
 
@@ -45,6 +49,40 @@ namespace AgenciaToursAPI.Data
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
+
+            // SaaS M1: solo define el esquema de agencias y membresias.
+            // El aislamiento de recursos operativos NO se activa en esta etapa.
+            modelBuilder.Entity<Agencia>(entity =>
+            {
+                entity.ToTable("Agencias", t =>
+                    t.HasCheckConstraint("CK_Agencias_Estado",
+                        "[Estado] IN (N'Activa', N'Suspendida')"));
+                entity.HasKey(a => a.Id);
+                entity.Property(a => a.Nombre).HasMaxLength(150).IsRequired();
+                entity.Property(a => a.Slug).HasMaxLength(80).IsRequired();
+                entity.Property(a => a.Estado).HasMaxLength(20).IsRequired();
+                entity.HasIndex(a => a.Slug).IsUnique();
+            });
+
+            modelBuilder.Entity<UsuarioAgencia>(entity =>
+            {
+                entity.ToTable("UsuariosAgencias", t =>
+                {
+                    t.HasCheckConstraint("CK_UsuariosAgencias_Rol",
+                        "[Rol] IN (N'Propietario', N'Administrador', N'Operador', N'Finanzas', N'Guia', N'Transporte')");
+                    t.HasCheckConstraint("CK_UsuariosAgencias_Estado",
+                        "[Estado] IN (N'Activa', N'Suspendida')");
+                });
+                entity.HasKey(m => m.Id);
+                entity.Property(m => m.Rol).HasMaxLength(25).IsRequired();
+                entity.Property(m => m.Estado).HasMaxLength(20).IsRequired();
+                entity.HasIndex(m => new { m.AgenciaId, m.UsuarioId }).IsUnique();
+                entity.HasIndex(m => new { m.UsuarioId, m.Estado });
+                entity.HasOne(m => m.Usuario).WithMany()
+                    .HasForeignKey(m => m.UsuarioId).OnDelete(DeleteBehavior.NoAction);
+                entity.HasOne(m => m.Agencia).WithMany(a => a.Membresias)
+                    .HasForeignKey(m => m.AgenciaId).OnDelete(DeleteBehavior.Cascade);
+            });
 
             // Unicidad a nivel SQL para evitar registros duplicados por solicitudes concurrentes.
             modelBuilder.Entity<Usuario>()
