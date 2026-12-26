@@ -6,6 +6,7 @@ on:
       - feature/toursmart-integrador-ii
       - feature/toursmart-visual-530
       - upgrade/toursmart-net10
+      - feature/toursmart-saas-v2
       - audit/toursmart-stabilization-537
       - feature/toursmart-centro-ayuda-538
       - feature/toursmart-aventuras-realizadas-539
